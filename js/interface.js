@@ -60,10 +60,10 @@
   const scene = document.querySelector('.scene');
   const hudEl = $(`<div class="hud" hidden><div class="bloc vital"><div class="ligne"><svg class="coeur" viewBox="0 0 24 24"><path d="M12 21C5 15 2 11.500 2 7.800A5 5 0 0 1 12 6a5 5 0 0 1 10 1.800C22 11.500 19 15 12 21z"/></svg><canvas width="440" height="68"></canvas><span class="bpm">88</span></div><div class="jauge"><i class="trace"></i><i class="vie"></i></div></div><div class="droite"><div class="bloc temps">0</div><div class="gestes"></div></div></div>`);
   const comboEl = $('<div class="combo" aria-live="off"></div>'), direEl = $('<div class="dire" aria-live="polite"></div>'); scene.append(hudEl, comboEl, direEl);
-  const q = (s) => hudEl.querySelector(s), ecg = q('canvas'), ex = ecg.getContext('2d'), coeur = q('.coeur'); let ecgX = 0, ecgY = 34, battu = 9, consigne = '', mal = 0; const dire = () => { if (consigne) direEl.textContent = consigne; direEl.classList.remove('mal'); direEl.classList.toggle('on', !!consigne); };
+  const q = (s) => hudEl.querySelector(s), ecg = q('canvas'), ex = ecg.getContext('2d'), coeur = q('.coeur'); let ecgX = 0, ecgY = 34, battu = 9, consigne = '', mal = 0, finCombo = 0; const dire = () => { if (consigne) direEl.textContent = consigne; direEl.classList.remove('mal'); direEl.classList.toggle('on', !!consigne); };
   const hud = {
-    montrer(v) { clearTimeout(mal); mal = 0; if (!v) consigne = ''; direEl.classList.remove('mal'); hudEl.hidden = !v; scene.classList.toggle('libre', !v); if (!v) { comboEl.classList.remove('on'); direEl.classList.remove('on'); } else { ex.clearRect(0, 0, 440, 68); ecgX = 0; q('.gestes').innerHTML = ((KZ.exo && KZ.exo.etapes) || []).map((k) => `<span>${k}</span>`).join(''); } },
-    combo(n) { comboEl.textContent = n + ' de suite'; comboEl.classList.toggle('on', n >= 3); },
+    montrer(v) { document.querySelector('.page').classList.toggle('enjeu', v); clearTimeout(mal); mal = 0; if (!v) consigne = ''; direEl.classList.remove('mal'); hudEl.hidden = !v; scene.classList.toggle('libre', !v); if (!v) { comboEl.classList.remove('on'); direEl.classList.remove('on'); } else { ex.clearRect(0, 0, 440, 68); ecgX = 0; q('.gestes').innerHTML = ((KZ.exo && KZ.exo.etapes) || []).map((k) => `<span>${k}</span>`).join(''); } },
+    combo(n) { clearTimeout(finCombo); comboEl.textContent = n + ' de suite'; comboEl.classList.toggle('on', n >= 3); if (n >= 3) finCombo = setTimeout(() => comboEl.classList.remove('on'), 1500); },
     battement() { battu = 0; coeur.animate([{ transform: 'scale(1.32)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' }); },
     etape(i) { const e = q('.gestes').children[i]; if (e) e.classList.add('fait'); },
     dire(t) { consigne = t || ''; if (!mal) dire(); },
@@ -88,6 +88,7 @@
   const aider = () => {
     if (!jeu || jeu.gele || !def || (jeu.etat === 'jeu' && jeu.expert)) return; const enJeu = jeu.etat === 'jeu'; jeu.gele = true; if (enJeu) Son.ambiance(false);
     const p = $(`<section class="panneau guide"><div class="tete"><span class="tampon">${fiche.k}</span><div><h1>${fiche.nom}</h1><p>${fiche.but}</p></div></div><div class="boutons"><button class="bouton" type="button">${enJeu ? 'Reprendre' : 'Fermer'}</button></div></section>`); p.querySelector('.tete').after(KZ.explique(id));
+    if (enJeu) { const n = $('<nav class="menu reglages" aria-label="Réglages"></nav>'); KZ.menu(n, ''); p.querySelector('.boutons').append(n); }
     const f = KZ.fenetre(p, () => { jeu.gele = false; if (enJeu) Son.ambiance(true); }); p.querySelector('.bouton').onclick = f;
   };
   const partie = (expert) => {
@@ -122,7 +123,9 @@
   (async () => {
     try {
       const im = fiche.images.concat('branche'); await Promise.all(im.map((n) => script('images/' + n + '.js'))); await script('exercices/' + id + '.js'); await KZ.chargerImages();
-      jeu = KZ.jeu = new KZ.Moteur(scene, hud); jeu.aide = true; jeu.vit = 1; jeu.scene = def.debut(jeu); jeu.voile = 0; jeu.cadrer(); await depart();
+      jeu = KZ.jeu = new KZ.Moteur(scene, hud); jeu.aide = true; jeu.vit = 1; jeu.scene = def.debut(jeu); jeu.voile = 0; jeu.cadrer();
+      /* téléphone tenu à l'horizontale : pas assez de place pour soigner, le temps s'arrête */
+      const mq = matchMedia('(orientation: landscape) and (max-height: 480px) and (min-width: 560px) and (pointer: coarse)'), tour = $('<div class="tourne" role="status"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="8" width="24" height="48" rx="5"/><path d="M29 50h6"/></svg><p>Tourne ton téléphone à la verticale</p></div>'); scene.append(tour); const voir = () => { jeu.couche = mq.matches; tour.classList.toggle('on', mq.matches); if (jeu.etat === 'jeu' && !jeu.gele) Son.ambiance(!mq.matches); }; mq.addEventListener('change', voir); voir(); await depart();
     } catch (e) { console.error(e); panneau($('<section class="panneau"><h1>L\'exercice ne s\'ouvre pas</h1><p>Recharge la page. Si ça continue, ouvre le site avec Chrome, Edge ou Firefox à jour.</p><div class="boutons"><a class="bouton" href="index.html">Tous les exercices</a></div></section>')); }
   })();
 })();

@@ -4,7 +4,7 @@
   const { D, S, Son, exercice } = window.KZ, KZ = window.KZ, E = KZ.ENCRE, BORD = 46, PORTEE = 90;
   class Scene {
     constructor(J) {
-      this.J = J; this.photo = KZ.Images.peau; this.tourne = true; this.zone = [1120, 620]; this.focus = { x: 745, y: 475 }; this.decale = 54;
+      this.J = J; this.photo = KZ.Images.peau; this.tourne = true; this.zone = [1120, 620]; this.focus = { x: 745, y: 475 }; this.verre = true;
       this.sang = new KZ.Sang(1500, 1000); this.sang.pente = [0.1, 1]; this.rem = new S.Remous(J.aide ? 7 : 4.5, 34);
       const a = D.hasard(-70, 70), b = D.hasard(-70, 70), c = D.hasard(-60, 60); this.lg = new S.Ligne([[300, 470 + a], [600, 470 + a * 0.3 + c], [900, 470 + b * 0.3 - c], [1190, 470 + b]]);
       this.pts = []; this.fil = Math.ceil(this.lg.l / 128) + 2; this.max = D.hasard(30, 38); this.goutte = 0.5; this.dx = this.dy = 0;
@@ -15,13 +15,13 @@
     reste() { let m = 0, l = 0; for (let i = 1; i < 60; i++) { const w = this.ouverture(i / 60); m = Math.max(m, w); l += w; } return { m, moy: l / 59 }; }
     bas(p) {
       if (this.phase === 'serre') { this.tient = true; return; } if (this.phase) return;
-      const q = this.lg.proche(p.x, p.y), bord = this.ouverture(q.t), d = Math.abs(q.d) - bord; if (d < -4 || d > 190 || q.t < 0.01 || q.t > 0.99) { if (d < -4) { this.J.note('rate', p.x, p.y, 'dedans'); this.J.blesser(4); this.sang.jaillir(p.x, p.y, 0.5); } return; }
+      const q = this.lg.proche(p.x, p.y), bord = this.ouverture(q.t), d = Math.abs(q.d) - bord; if (d < -4 || d > 190 * this.J.tol || q.t < 0.01 || q.t > 0.99) { if (d < -4) { this.J.note('rate', p.x, p.y, 'dedans'); this.J.blesser(4); this.sang.jaillir(p.x, p.y, 0.5); } return; }
       this.a = { x: p.x, y: p.y, t: q.t, c: Math.sign(q.d) || 1, d }; this.phase = 'passe'; Son.frotte(1);
     }
     haut(p) {
       if (this.phase === 'serre') return this.serrer(); if (this.phase !== 'passe') return; const q = this.lg.proche(p.x, p.y), d = Math.abs(q.d) - this.ouverture(q.t), a = this.a;
       if (Math.sign(q.d) === a.c || d < 4) { this.phase = null; this.J.note('rate', p.x, p.y, 'traverse'); this.J.blesser(4); this.sang.perle(a.x, a.y, 1); return; }
-      const biais = Math.abs(q.t - a.t) * this.lg.l, sym = Math.abs(d - a.d), ecart = Math.max(Math.abs(a.d - BORD), Math.abs(d - BORD)), t = (q.t + a.t) / 2; let voisin = Math.min(t, 1 - t) * this.lg.l * 1.7; for (const o of this.pts) voisin = Math.min(voisin, Math.abs(o.t - t) * this.lg.l);
+      const T = this.J.tol, biais = Math.abs(q.t - a.t) * this.lg.l / T, sym = Math.abs(d - a.d) / T, ecart = Math.max(Math.abs(a.d - BORD), Math.abs(d - BORD)) / T, t = (q.t + a.t) / 2; let voisin = Math.min(t, 1 - t) * this.lg.l * 1.7; for (const o of this.pts) voisin = Math.min(voisin, Math.abs(o.t - t) * this.lg.l);
       let n = 'parfait', code = null; if (biais > 20 || sym > 20 || ecart > 22 || voisin < 88) n = 'bien'; if (voisin < 48) { n = 'rate'; code = 'serres'; } else if (biais > 52) { n = 'rate'; code = 'biais'; } else if (sym > 48) { n = 'rate'; code = 'inegal'; } else if (Math.min(d, a.d) < 14) { n = 'rate'; code = 'bord'; }
       this.J.note(n, p.x, p.y, code); if (n === 'rate') { this.J.blesser(5); this.sang.jaillir(p.x, p.y, 0.4); } this.b = { x: p.x, y: p.y }; this.point = { a: { ...a }, b: this.b, t, f: 0, q: n }; this.pts.push(this.point); this.fil--; this.phase = 'serre'; this.tens = 0; this.tient = false; Son.frotte(1.4); this.J.dire('Maintiens pour serrer, relâche à temps');
     }

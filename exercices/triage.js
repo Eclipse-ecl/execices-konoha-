@@ -12,7 +12,7 @@
     cadre() { const J = this.J, p = J.portrait, w = p ? J.w - 20 : Math.min(860, J.w - 120), h = p ? 480 : Math.min(430, J.h - 150); return { X: J.w / 2, Y: p ? J.h / 2 - 6 : J.h / 2 + 24, w, h, p }; }
     vig(i) { const c = this.cadre(); return c.p ? [c.X + (i % 2 ? 1 : -1) * c.w * 0.24, c.Y - c.h / 2 + 96 + Math.floor(i / 2) * 158, 58] : [c.X + (i - 1.5) * c.w * 0.24, c.Y - c.h * 0.16, Math.min(92, c.w * 0.112)]; }
     tag(i) { const c = this.cadre(); return [c.X + (i - 1.5) * (c.p ? c.w * 0.235 : c.w * 0.2), c.Y + c.h / 2 - (c.p ? 56 : 66), c.p ? 60 : 78]; }
-    jeton(i) { const J = this.J; return [J.w / 2 + (i - 1) * 100, J.h - (J.portrait ? 150 : 120), J.portrait ? 34 : 40]; }
+    jeton(i) { const J = this.J; return [J.w / 2 + (i - 1) * 100, J.portrait ? J.pied - 40 : J.h - 120, J.portrait ? 34 : 40]; }
     bas(p) {
       const J = this.J; if (this.phase === 'deleguer') { this.k = this.inf.find((i) => { const b = this.jeton(i); return D.dist(p.sx, p.sy, b[0], b[1]) < b[2] + 10; }); if (this.k != null) Son.clic(); return; }
       if (!this.q) { const q = this.p.find((q) => !q.tag && Math.abs(p.x - q.x) < 90 && Math.abs(p.y - q.y) < 180); if (q) { this.q = q; this.o = 0; Son.tissu(1); J.dire('Maintiens sur chaque signe, puis pose une couleur'); } return; }

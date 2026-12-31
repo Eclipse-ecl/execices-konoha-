@@ -19,7 +19,7 @@
       const fin = (e) => { if (this.actif && this.actif !== e.pointerId) return; this.actif = null; if (!this.ptr.bas) return; this.ptr.bas = false; this.appel('haut'); };
       ev('pointerup', fin); ev('pointercancel', fin); this.toile.addEventListener('contextmenu', (e) => e.preventDefault());
       document.addEventListener('visibilitychange', () => { if (document.hidden && this.etat === 'jeu') { this.pause = true; Son.ambiance(false); } else { this.pause = false; if (this.etat === 'jeu' && !this.gele) Son.ambiance(true); } });
-      let avant = 0; const tour = (m) => { requestAnimationFrame(tour); const dt = Math.min(0.05, (m - avant) / 1000 || 0.016); avant = m; if (this.pause || this.gele) return; this.maj(dt); this.dessine(); };
+      let avant = 0; const tour = (m) => { requestAnimationFrame(tour); const dt = Math.min(0.05, (m - avant) / 1000 || 0.016); avant = m; if (this.pause || this.gele || this.couche) return; this.maj(dt); this.dessine(); };
       requestAnimationFrame(tour);
     }
     appel(n) { if (this.etat === 'jeu' && this.scene && !this.passage && this.scene[n]) this.scene[n](this.ptr); }
@@ -30,19 +30,26 @@
     }
     /* cadrage : l'image couvre l'écran, la zone utile reste visible ; si le format ne colle pas, la scène pivote d'un quart de tour */
     cadrer() {
-      const s = this.scene, W = (s && s.l0) || 1500, H = (s && s.haut0) || 1000, f = (s && s.focus) || { x: W / 2, y: H / 2 }; const p = this.h > this.w * 1.1, r = !!(s && s.tourne && p !== H > W), w = r ? H : W, h = r ? W : H;
+      const s = this.scene, W = (s && s.l0) || 1500, H = (s && s.haut0) || 1000, p = this.h > this.w * 1.1, f = (s && ((p && s.focusP) || s.focus)) || { x: W / 2, y: H / 2 }; const r = !!(s && s.tourne && p !== H > W), w = r ? H : W, h = r ? W : H;
       const hud = this.h > 500 ? (p ? 46 : 26) : 18; let k = Math.max(this.w / w, this.h / h);
       /* zone = rectangle utile (monde) : on réduit ou on agrandit pour qu'il tienne, sans jamais montrer de bord vide */
-      if (s && s.zone) { const zw = r ? s.zone[1] : s.zone[0], zh = r ? s.zone[0] : s.zone[1]; k = Math.max(k, Math.min(this.w / zw, (this.h - hud * 2) / zh)); } let X = r ? H - f.y : f.x, Y = r ? f.x : f.y;
-      const mx = this.w / 2 / k, my = this.h / 2 / k; X = D.borne(X, mx, Math.max(mx, w - mx)); Y = D.borne(Y - hud / k, my, Math.max(my, h - my));
-      this.vue = { k, r, X, Y, H, W }; this.portrait = p; this.fondVue = null; this.el.style.setProperty('--indice', p && s && s.indice ? s.indice + 'px' : '');
+      const outils = p && s && s.outils ? 86 : 0, haut = p ? 80 : hud, bas = p ? 60 + outils + ((s && s.socle) || 0) : hud, vu = this.h - outils; if (p) k = Math.max(this.w / w, vu / h);
+      if (s && s.zone) { const zw = r ? s.zone[1] : s.zone[0], zh = r ? s.zone[0] : s.zone[1]; k = Math.max(k, Math.min(this.w / zw, (this.h - (p ? haut + bas : hud * 2)) / zh)); } let X = r ? H - f.y : f.x, Y = r ? f.x : f.y;
+      const mx = this.w / 2 / k, my = this.h / 2 / k; X = D.borne(X, mx, Math.max(mx, w - mx)); Y = p ? D.borne(Y - (haut - bas) / 2 / k, my, Math.max(my, h - (vu - this.h / 2) / k)) : D.borne(Y - hud / k, my, Math.max(my, h - my));
+      this.vue = { k, r, X, Y, H, W }; this.portrait = p; this.fondVue = null;
       /* scène libre : le décor couvre l'écran, le premier plan est mis à l'échelle à part pour tenir en entier */
-      if (s && s.libre) { this.fondVue = this.vue; const c = s.libre(p), bas = p ? 118 : 26, haut = p ? 84 : 26; k = Math.min(this.w / c[2], (this.h - haut - bas) / c[3]); this.vue = { k, r: false, X: c[0], Y: c[1] + (bas - haut) / 2 / k, H, W }; } if (s && s.sang) s.sang.pente = r ? [1, 0.12] : [0.12, 1];
+      if (s && s.libre) { this.fondVue = this.vue; const c = s.libre(p), bas = p ? 60 : 26, haut = p ? 80 : 26; k = Math.min(this.w / c[2], (this.h - haut - bas) / c[3]); this.vue = { k, r: false, X: c[0], Y: c[1] + (bas - haut) / 2 / k, H, W }; } if (s && s.sang) s.sang.pente = r ? [1, 0.12] : [0.12, 1];
+      /* un doigt sur un petit écran est moins précis qu'une souris : les gestes fins tolèrent plus d'écart */
+      this.tol = p ? D.borne(0.78 / this.vue.k, 1, 1.8) : 1;
     }
+    /* ligne au-dessus de la consigne : rien d'utile ne doit descendre plus bas */
+    get pied() { return this.h - (this.portrait ? 60 : 20); }
     /* dx, dy de la scène : tout le corps se déplace (respiration, spasme) */
     versEcran(x, y) { if (this.scene) { x += this.scene.dx || 0; y += this.scene.dy || 0; } const v = this.vue, a = v.r ? v.H - y : x, b = v.r ? x : y; return [(a - v.X) * v.k + this.w / 2 + this.sx0, (b - v.Y) * v.k + this.h / 2 + this.sy0]; }
     versMonde(sx, sy) { const v = this.vue, a = (sx - this.w / 2) / v.k + v.X, b = (sy - this.h / 2) / v.k + v.Y, p = v.r ? [b, v.H - a] : [a, b]; if (this.scene) { p[0] -= this.scene.dx || 0; p[1] -= this.scene.dy || 0; } return p; }
-    place(e) { const r = this.toile.getBoundingClientRect(), p = this.ptr; p.sx = e.clientX - r.left; p.sy = e.clientY - r.top; p.doigt = e.pointerType === 'touch'; if (p.doigt && this.scene && this.scene.decale) p.sy -= this.scene.decale; p.vu = true; [p.x, p.y] = this.versMonde(p.sx, p.sy); }
+    place(e) { const r = this.toile.getBoundingClientRect(), p = this.ptr; p.sx = e.clientX - r.left; p.sy = e.clientY - r.top; p.doigt = e.pointerType === 'touch';
+      /* geste relatif : le doigt pousse l'outil de loin, sans le cacher ni le faire sauter */
+      if (p.doigt && this.scene && this.scene.relatif) { const v = this.rel || (this.rel = { x: this.w / 2, y: this.h / 2 }); if (e.type === 'pointerdown') { v.dx = v.x - p.sx; v.dy = v.y - p.sy; } if (v.dx != null) { const X = D.borne(p.sx + v.dx, 0, this.w), Y = D.borne(p.sy + v.dy, 0, this.h); v.dx = X - p.sx; v.dy = Y - p.sy; p.sx = v.x = X; p.sy = v.y = Y; } } p.vu = true; [p.x, p.y] = this.versMonde(p.sx, p.sy); }
     get sx0() { return this._sx || 0; } get sy0() { return this._sy || 0; }
 
     /* ---------- partie ---------- */
@@ -112,7 +119,16 @@
       v = this.vue; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, this.toile.width, this.toile.height); x.save(); x.scale(this.d, this.d);
       if (s.dessine && !s.peindre) { x.save(); x.translate(this.w / 2 + this.sx0, this.h / 2 + this.sy0); x.scale(v.k, v.k); x.translate(-v.X, -v.Y); if (v.r) x.transform(0, 1, -1, 0, v.H, 0); x.translate(s.dx || 0, s.dy || 0); s.dessine(x, this); x.restore(); }
       if (s.ecran) s.ecran(x, this);
+      if (s.verre) this.verre(x, s);
       this.effets(x); x.restore();
+    }
+    /* au doigt, une loupe au-dessus montre ce que le doigt cache */
+    verre(x, s) {
+      const p = this.ptr, on = this.etat === 'jeu' && p.doigt && p.bas && !this.passage && (s.verre === true || s.verre()); this.ve = D.mix(this.ve || 0, on ? 1 : 0, 0.3); if (this.ve < 0.05) return;
+      const R = 58, z = 1.55, d = this.d, g = this.dg, haut = p.sy > 210; if (on) { const c = haut ? [D.borne(p.sx, R + 8, this.w - R - 8), p.sy - 112] : [p.sx > this.w / 2 ? p.sx - 118 : p.sx + 118, Math.max(R + 84, p.sy)]; this.vc = this.vc && this.ve > 0.4 ? [D.mix(this.vc[0], c[0], 0.35), D.mix(this.vc[1], c[1], 0.35)] : c; }
+      const [X, Y] = this.vc, q = R * D.doux(this.ve), l = q / z; x.save(); x.beginPath(); x.arc(X, Y, q, 0, D.TAU); x.clip(); x.fillStyle = '#17131a'; x.fill();
+      x.drawImage(this.fond, (p.sx - l) * g, (p.sy - l) * g, 2 * l * g, 2 * l * g, X - q, Y - q, 2 * q, 2 * q); x.drawImage(this.toile, (p.sx - l) * d, (p.sy - l) * d, 2 * l * d, 2 * l * d, X - q, Y - q, 2 * q, 2 * q); x.restore();
+      x.lineWidth = 7; x.strokeStyle = ENCRE; x.beginPath(); x.arc(X, Y, q, 0, D.TAU); x.stroke(); x.lineWidth = 3.5; x.strokeStyle = '#e9a6b6'; x.stroke();
     }
     effets(x) {
       const W = this.w, H = this.h;

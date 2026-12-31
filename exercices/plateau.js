@@ -6,7 +6,7 @@
   const LIEUX = { plateau: [180, 415, 215], cuve: [1310, 200, 245], seau: [1310, 660, 200] }, BOL = [557, 730, 140], CASES = [[510, 290], [720, 270], [930, 300], [430, 510], [640, 480], [850, 500], [1010, 580]];
   const TOUS = ['scalpel', 'ciseaux', 'pince', 'porteaiguille', 'seringue', 'ecarteur', 'clamp', 'haricot', 'aiguille', 'fil'], TAILLE = { scalpel: 200, ciseaux: 200, pince: 200, porteaiguille: 195, seringue: 205, ecarteur: 200, clamp: 195, haricot: 185, aiguille: 125, fil: 140, compresse2: 130 };
   /* étiquettes des bacs : place à l'écran large, place au téléphone (scène tournée) */
-  const NOMS = [['Propre', [185, 655], [418, 415]], ['Instrument taché', [1300, 408], [1050, 240]], ['Compresse tachée', [1290, 815], [1050, 695]], ['Mains sales', [557, 880], [557, 905]]];
+  const NOMS = [['Propre', [185, 655], [418, 415]], ['Instrument taché', [1300, 408], [1050, 240]], ['Compresse tachée', [1290, 815], [1050, 695]], ['Mains sales', [557, 880], [650, 840]]];
   class Scene {
     constructor(J) {
       this.J = J; this.photo = KZ.Images.comptoir; this.tourne = true; this.focus = { x: 750, y: 470 }; this.zone = [1500, 900]; this.obj = []; this.pose = []; this.sales = false; this.lave = 0; this.n = 0; this.total = J.aide ? 18 : 30; this.att = 0.4; this.vap = 0; this.dernier = '';

@@ -5,7 +5,7 @@
   const osX = (X) => X < PX ? X / SX : 900 + (X - PX) / SH;
   class Scene {
     constructor(J, n) {
-      this.J = J; this.n = n || 0; this.photo = KZ.Images.drap; this.tourne = true; this.zone = [1380, 640]; this.focus = { x: 720, y: 490 }; this.fx = D.hasard(290, 520); this.s = Math.random() < 0.5 ? 1 : -1; this.ext = -D.hasard(26, 40); this.off = this.s * D.hasard(46, 66); this.o0 = this.off; this.phase = 'reduit'; this.tenu = 0; this.sg = []; this.sorti = 0; this.douleur = 0; this.max = 0; this.sp = D.hasard(2, 4); this.sx = 0;
+      this.J = J; this.n = n || 0; this.photo = KZ.Images.drap; this.tourne = true; this.zone = [1380, 640]; this.focus = { x: 720, y: 490 }; this.focusP = { x: 680, y: 490 }; this.fx = D.hasard(290, 520); this.s = Math.random() < 0.5 ? 1 : -1; this.ext = -D.hasard(26, 40); this.off = this.s * D.hasard(46, 66); this.o0 = this.off; this.phase = 'reduit'; this.tenu = 0; this.sg = []; this.sorti = 0; this.douleur = 0; this.max = 0; this.sp = D.hasard(2, 4); this.sx = 0;
       const r = D.graine(Math.floor(this.fx)); this.dents = Array.from({ length: 12 }, () => r() * 26 - 13); this.lot();
     }
     /* deux calques : bras + os, coupés en dents de scie au niveau de la fracture */
@@ -21,7 +21,7 @@
         if (Math.abs(ve) > 190 && this.douleur <= 0) { this.douleur = 1; J.note('rate', this.fx, CY, ve > 0 ? 'brusque' : 'claque'); J.blesser(7); }
         this.ext = e; if (!colle || Math.abs(this.off) < 9) this.off += vo * dt; if (e > 10) this.gratte = false; if (e > 14 && !this.max) { this.max = 1; J.note('parfait', this.fx, CY - 30, null, 1.5); } if (e > 62 && this.douleur <= 0) { this.douleur = 1; J.note('rate', this.fx, CY, 'etire'); J.blesser(6); }
         if ((this.son = (this.son || 0) - dt) < 0 && Math.abs(ve) > 12) { this.son = 0.12; Son.tension(D.borne((e + 30) / 90, 0, 1)); }
-        if (this.max && Math.abs(this.off) < 13 && Math.abs(this.ext) < 6) { this.tenu += dt * J.vit; if (this.tenu > 0.7) { const o = Math.abs(this.off); J.note(o < 6 ? 'parfait' : 'bien', this.fx, CY, null, 3); Son.os(); J.soigner(9); this.off *= 0.25; this.ext = 0; this.tire = false; this.phase = 'sangle'; this.pose = 0; J.dire('Place trois sangles sur l\'attelle'); } } else this.tenu = Math.max(0, this.tenu - dt * 2);
+        if (this.max && Math.abs(this.off) < 13 * J.tol && Math.abs(this.ext) < 6) { this.tenu += dt * J.vit; if (this.tenu > 0.7) { const o = Math.abs(this.off); J.note(o < 6 * J.tol ? 'parfait' : 'bien', this.fx, CY, null, 3); Son.os(); J.soigner(9); this.off *= 0.25; this.ext = 0; this.tire = false; this.phase = 'sangle'; this.pose = 0; J.dire('Place trois sangles sur l\'attelle'); } } else this.tenu = Math.max(0, this.tenu - dt * 2);
       }
       if (this.phase === 'sangle') this.pose = Math.min(1, this.pose + dt * 2.4); if (this.sorti) { this.sorti += dt; if (this.sorti > 0.9) { this.sorti = -99; J.etape(this.n); if (this.n >= (J.aide ? 1 : 2)) J.finir(true); else J.changer(new Scene(J, this.n + 1)); } }
     }

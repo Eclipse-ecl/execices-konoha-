@@ -4,7 +4,7 @@
   const KZ = window.KZ, { D, S, Son } = KZ, E = KZ.ENCRE, PILE = [1215, 745], FLA = [1240, 215], RB = 62;
   class Scene {
     constructor(J) {
-      this.J = J; this.photo = KZ.Images.peau; this.tourne = true; this.zone = [1130, 690]; this.focus = { x: 770, y: 480 }; this.decale = 40; this.sang = new KZ.Sang(1500, 1000); this.rem = new S.Remous(J.aide ? 9 : 5, 18); this.dx = this.dy = 0;
+      this.J = J; this.photo = KZ.Images.peau; this.tourne = true; this.zone = [1130, 690]; this.focus = { x: 770, y: 480 }; this.sang = new KZ.Sang(1500, 1000); this.rem = new S.Remous(J.aide ? 9 : 5, 18); this.dx = this.dy = 0;
       const a = D.hasard(-0.4, 0.4), R = (u, v) => [690 + Math.cos(a) * u - Math.sin(a) * v, 485 + Math.sin(a) * u + Math.cos(a) * v], l = D.hasard(120, 165); this.lg = new S.Ligne([R(-l, 0), R(-l * 0.4, D.hasard(-26, 26)), R(l * 0.4, D.hasard(-26, 26)), R(l, 0)]); this.sal = []; const n = J.aide ? 190 : 240; let g = 0; while (this.sal.length < n && g++ < 5000) { const x = D.hasard(300, 1080), y = D.hasard(190, 790), q = this.lg.proche(x, y), d = D.dist(x, y, q.x, q.y); if (d < 8 || d > 205 || Math.random() < d / 420) continue; this.sal.push({ x, y, r: D.hasard(4, 13), c: D.choix(['#6b4526', '#855a30', '#4d3a22', '#8a6a3a']), g: Math.floor(D.hasard(1, 99)) }); }
       this.n0 = this.sal.length; this.voile = []; this.main = 0; this.mode = 'prendre'; this.seche = 0; this.passes = 0; this.reprise = J.aide ? 3 : 2;
     }
@@ -12,7 +12,7 @@
     d(p) { const q = this.lg.proche(p.x, p.y); return D.dist(p.x, p.y, q.x, q.y); }
     bas(p) {
       const J = this.J; if (this.mode === 'secher') { if (J.aide && this.seche < 0.7) return; J.note('rate', p.x, p.y, 'seche'); J.blesser(5); this.seche = 0; return; }
-      if (D.dist(p.x, p.y, ...PILE) < 120) { if (this.mode === 'pret') return; this.mode = 'pret'; this.crasse = 0; Son.gaze(1.2); J.dire('Pars de la plaie et essuie vers l\'extérieur'); return; }
+      if (D.dist(p.x, p.y, ...PILE) < 120 * J.tol) { if (this.mode === 'pret') return; this.mode = 'pret'; this.crasse = 0; Son.gaze(1.2); J.dire('Pars de la plaie et essuie vers l\'extérieur'); return; }
       if (this.mode === 'prendre') return; if (this.mode === 'usee') { J.note('rate', p.x, p.y, 'reutilise'); J.blesser(7); for (let i = 0; i < 9; i++) this.sal.push({ x: p.x + D.hasard(-50, 50), y: p.y + D.hasard(-50, 50), r: D.hasard(4, 10), c: '#6b4526', g: i + 1 }); return; }
       this.gl = true; this.d0 = this.dm = this.d(p); this.xm = p.x; this.ym = p.y; this.long = 0; this.pris = 0; this.trait = [[p.x, p.y]]; Son.gaze(1);
     }

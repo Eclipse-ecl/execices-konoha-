@@ -11,11 +11,11 @@
     entre() { this.J.dire('Maintiens la compresse sur le jet'); const p = this.lieu(); for (let i = 0; i < 6; i++) this.sang.jaillir(p.x, p.y, 0.7); }
     w(t) { return this.larg * Math.pow(Math.max(0, Math.sin(t * Math.PI)), 0.5); }
     lieu() { return this.lg.a(this.pts[this.i].t); }
-    surPile(p) { return D.dist(p.x, p.y, ...PILE) < 105; }
+    surPile(p) { return D.dist(p.x, p.y, ...PILE) < 105 * this.J.tol; }
     bas(p) { if (this.surPile(p)) { if (this.imbibe > 0.35) { this.couches++; this.imbibe = 0; Son.gaze(2); this.J.note('parfait', ...PILE, null, 0.7); this.J.dire('Maintiens la compresse sur le jet'); } else this.J.note('rate', ...PILE, 'gache', 0.5); this.vide = true; return; } this.vide = false; Son.gaze(1.4); }
     battement() {
       const J = this.J, p = this.lieu(), pt = this.pts[this.i], q = J.ptr, d = D.dist(q.x, q.y, p.x, p.y), app = q.bas && !this.vide;
-      if (app && d < 112) { const plein = this.imbibe > 0.92, n = plein ? 'rate' : d < 52 ? 'parfait' : 'bien'; J.note(n, q.x, q.y, plein ? 'imbibe' : null); this.libre = 0; Son.sang(0.3); if (plein) { J.blesser(2); J.dire('Ajoute une compresse par-dessus'); } else { pt.k += n === 'parfait' ? 0.24 : 0.15; J.soigner(0.8); this.imbibe = Math.min(1, this.imbibe + 0.075 * J.vit); } if (d > 70) this.sang.jaillir(p.x, p.y, 0.3); }
+      if (app && d < 112 * J.tol) { const plein = this.imbibe > 0.92, n = plein ? 'rate' : d < 52 * J.tol ? 'parfait' : 'bien'; J.note(n, q.x, q.y, plein ? 'imbibe' : null); this.libre = 0; Son.sang(0.3); if (plein) { J.blesser(2); J.dire('Ajoute une compresse par-dessus'); } else { pt.k += n === 'parfait' ? 0.24 : 0.15; J.soigner(0.8); this.imbibe = Math.min(1, this.imbibe + 0.075 * J.vit); } if (d > 70 * J.tol) this.sang.jaillir(p.x, p.y, 0.3); }
       else { this.sang.jaillir(p.x, p.y, 1); Son.sang(1); J.blesser(1.5 * J.vit); this.libre++; if (app) J.note('rate', q.x, q.y, 'cote'); else if (this.libre > 3 && this.libre % 3 === 0) J.faute('lacher'); pt.k = Math.max(0, pt.k - 0.05); }
       if (pt.k >= 1) this.suivant(p);
     }

@@ -4,7 +4,7 @@
   const KZ = window.KZ, { D, S, Son } = KZ, E = KZ.ENCRE, PORT = 1.25, RAY = 0.66, COUL = ['#f7a8a0', '#ef8a88', '#e06a70', '#c84a58', '#a93247', '#872338', '#651829', '#450f1e', '#2a0913', '#150409'];
   class Scene {
     constructor(J) {
-      this.J = J; this.g = D.hasard(0, 9); this.z = 0; this.n = 0; this.total = J.aide ? 2 : 3; this.fond = 6.4 + D.hasard(0, 1); this.prise = false; this.anneau = 0; this.serre = 0; this.sp = D.hasard(3.4, 5); this.contact = 0; this.sorte = D.melange(['dent', 'caillou', 'eclat', 'bois']); this.focus = { x: 750, y: 500 };
+      this.J = J; this.g = D.hasard(0, 9); this.z = 0; this.n = 0; this.total = J.aide ? 2 : 3; this.fond = 6.4 + D.hasard(0, 1); this.prise = false; this.anneau = 0; this.serre = 0; this.sp = D.hasard(3.4, 5); this.contact = 0; this.sorte = D.melange(['dent', 'caillou', 'eclat', 'bois']); this.focus = { x: 750, y: 500 }; this.relatif = true;
     }
     entre() { this.J.dire('Maintiens pour avancer, reste au centre'); }
     axe(z) { const a = Math.min(1, z / 2.5); return [(Math.sin(z * 0.62 + this.g) * 0.4 + Math.sin(z * 1.21 + this.g * 2) * 0.14) * a, (Math.cos(z * 0.53 + this.g * 1.7) * 0.32 + Math.sin(z * 1.05 + this.g) * 0.12) * a]; }

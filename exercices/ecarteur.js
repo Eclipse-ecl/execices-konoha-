@@ -12,7 +12,7 @@
     /* crochets par berge : s = 1 ou -1 */
     larg(t) { const b = Math.pow(Math.max(0, Math.sin(t * Math.PI)), 0.62), f = (s) => { let q = 0; for (const k of this.cr) if (k.s === s) q += Math.pow(k.tire * Math.exp(-Math.pow((t - k.t) / 0.3, 2)), 5); return b * (7 + Math.pow(q, 0.2)); }; return [f(1), f(-1)]; }
     bas(p) {
-      const q = this.lg.proche(p.x, p.y), s = Math.sign(q.d) || 1, w = this.larg(q.t)[s > 0 ? 0 : 1]; if (Math.abs(Math.abs(q.d) - w) > 46) return;
+      const q = this.lg.proche(p.x, p.y), s = Math.sign(q.d) || 1, w = this.larg(q.t)[s > 0 ? 0 : 1]; if (Math.abs(Math.abs(q.d) - w) > 46 * this.J.tol) return;
       const pris = this.cr.filter((k) => k.s === s); if (pris.length >= 2 || q.t < 0.07 || q.t > 0.93) { this.J.note('rate', p.x, p.y, 'bout'); return; }
       this.k = { t: q.t, s, tire: 0, an: 0, tens: 0, stable: 0 }; this.cr.push(this.k); this.px = p.x; this.py = p.y; Son.metal(0.5);
     }

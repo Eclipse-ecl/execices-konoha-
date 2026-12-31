@@ -4,7 +4,7 @@
   const KZ = window.KZ, { D, S, Son } = KZ, E = KZ.ENCRE, PLAT = [1235, 235], COURSE = 175;
   class Scene {
     constructor(J) {
-      this.J = J; this.photo = KZ.Images.peau; this.tourne = true; this.zone = [1140, 680]; this.focus = { x: 760, y: 470 }; this.decale = 46; this.sang = new KZ.Sang(1500, 1000); this.rem = new S.Remous(J.aide ? 7 : 4.2, 30); this.dx = this.dy = 0; const a = D.hasard(-50, 50), b = D.hasard(-50, 50);
+      this.J = J; this.photo = KZ.Images.peau; this.tourne = true; this.zone = [1140, 680]; this.focus = { x: 760, y: 470 }; this.verre = () => this.outils.nom === 'pince'; this.sang = new KZ.Sang(1500, 1000); this.rem = new S.Remous(J.aide ? 7 : 4.2, 30); this.dx = this.dy = 0; const a = D.hasard(-50, 50), b = D.hasard(-50, 50);
       this.lg = new S.Ligne([[330, 520 + a], [600, 500 + b], [880, 520 - b], [1150, 520 - a]]); const n = J.aide ? 3 : 4; this.ec = Array.from({ length: n }, (_, i) => { const t = 0.17 + 0.66 * (i + D.hasard(0.25, 0.75)) / n; return { t, a: -1.57 + D.hasard(-0.75, 0.75) + (Math.random() < 0.4 ? 3.14 : 0), p: 0, h: D.hasard(120, 160), r: D.hasard(-0.2, 0.2), v: D.hasard(-22, 22) }; });
       this.outils = new S.Outils(J, ['pince', 'compresse2', 'scalpel']); this.saigne = null; this.sorti = 0;
     }
@@ -16,7 +16,7 @@
       const J = this.J, o = this.outils; if (o.touche_(p)) { J.ptr.bas = false; return; } if (!o.nom) return J.dire('Choisis ton instrument');
       if (o.nom === 'scalpel') { J.note('rate', p.x, p.y, 'scalpel'); J.blesser(9); this.sang.jaillir(p.x, p.y, 0.9); return; } if (o.nom === 'compresse2') { Son.gaze(1.4); return; }
       if (this.saigne) { J.note('rate', p.x, p.y, 'dabord'); J.blesser(4); return; }
-      let m = null, dm = J.aide ? 96 : 74; for (const e of this.ec) { if (e.fait) continue; const l = this.lieu(e), X = l.x + l.c * 34, Y = l.y + l.s * 34, d = D.dist(p.x, p.y, X, Y); if (d < dm) { dm = d; m = e; } } if (!m) { J.note('rate', p.x, p.y, 'vide'); J.blesser(3); return; } this.k = m; this.ox = p.x; this.oy = p.y; this.p0 = m.p; this.lat = 0; this.vite = 0; this.lx = p.x; this.ly = p.y; Son.metal(0.6);
+      let m = null, dm = (J.aide ? 96 : 74) * J.tol; for (const e of this.ec) { if (e.fait) continue; const l = this.lieu(e), X = l.x + l.c * 34, Y = l.y + l.s * 34, d = D.dist(p.x, p.y, X, Y); if (d < dm) { dm = d; m = e; } } if (!m) { J.note('rate', p.x, p.y, 'vide'); J.blesser(3); return; } this.k = m; this.ox = p.x; this.oy = p.y; this.p0 = m.p; this.lat = 0; this.vite = 0; this.lx = p.x; this.ly = p.y; Son.metal(0.6);
     }
     haut() { const J = this.J, k = this.k, p = J.ptr; this.k = null; if (!k) return; if (k.p >= 1) { if (D.dist(p.x, p.y, ...PLAT) < (J.aide ? 215 : 150)) { k.fait = true; k.libre = false; k.place = [PLAT[0] + D.hasard(-30, 30), PLAT[1] + D.hasard(-50, 50), D.hasard(0, 6)]; J.note(k.sale ? 'bien' : 'parfait', ...PLAT, null, 2.5); Son.metal(1.4); J.soigner(6); if (this.saigne) J.dire('Ça saigne : prends la compresse et appuie'); this.fini(); } else { J.note('rate', p.x, p.y, 'lache'); J.blesser(7); k.p = 0.35; k.libre = false; } } else k.p = Math.max(0, k.p - 0.15); }
     fini() { const n = this.ec.filter((e) => e.fait).length; if (n >= this.ec.length && !this.saigne) this.sorti = 0.01; }
