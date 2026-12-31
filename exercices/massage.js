@@ -47,7 +47,7 @@
     }
   }
   KZ.exercice({
-    vie: 52, limite: 60, etapes: ['一', '二'], debut: (J) => new Scene(J),
+    vie: 52, limite: 72, etapes: ['一', '二'], debut: (J) => new Scene(J),
     erreurs: { place: ['胸', 'Mains mal placées : bas du sternum, jamais sur les côtes.'], faible: ['浅', 'Pas assez profond : le sang ne circule pas.'], cote: ['折', 'Trop profond : une côte a cassé.'], vite: ['速', 'Trop rapide : le coeur n’a pas le temps de se remplir.'], lent: ['遅', 'Trop lent ou interrompu : garde 100 à 120 par minute.'], relache: ['緩', 'Laisse le thorax remonter entièrement.'], souffle: ['息', 'Insufflation trop courte : le thorax ne s’est pas soulevé.'], trop: ['満', 'Trop d’air : tu gonfles l’estomac.'] },
   });
 })();

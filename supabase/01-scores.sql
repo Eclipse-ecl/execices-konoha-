@@ -1,134 +1,167 @@
 -- =====================================================================
 -- Section médicale de Konoha : exercices pratiques
--- Scores, records et progression. À coller dans Supabase > SQL Editor.
--- Le script peut être relancé sans rien perdre.
+-- Scores, records, classement et mode expert.
+-- À coller dans Supabase > SQL Editor > Run. Peut être relancé sans rien perdre.
 --
--- À activer une fois : Authentication > Sign In / Providers > Anonymous sign-ins.
--- Chaque navigateur reçoit alors un compte anonyme : ni mot de passe, ni e-mail.
+-- Tout commence par « exo_ » : aucune table déjà présente n'est touchée,
+-- registre médical compris.
+--
+-- Rien à activer dans Authentication. Surtout, ne pas activer les connexions
+-- anonymes pour ce jeu : tout visiteur deviendrait « authenticated » et
+-- pourrait lire ce que le registre réserve aux membres connectés.
+-- À la place, chaque navigateur tire au hasard une clé secrète ; la base
+-- n'en garde qu'une empreinte.
 -- =====================================================================
+begin;
 
--- ---------- missions ----------
-create table if not exists public.missions (
-  numero      smallint primary key check (numero between 1 and 11),
-  titre       text not null,
+-- ---------- les exercices (même liste que js/catalogue.js) ----------
+create table if not exists public.exo_exercices (
+  id          text primary key check (id ~ '^[a-z]{3,20}$'),
+  ordre       smallint not null,
+  groupe      text not null check (groupe in ('urgence', 'bloc', 'soin', 'labo', 'chakra')),
   kanji       text not null,
-  palier      text not null check (palier in ('apprenti-infirmier', 'infirmier-medecin')),
-  difficulte  char(1) not null check (difficulte in ('D', 'C', 'B', 'A', 'S')),
-  cours       text not null
+  difficulte  text not null check (difficulte in ('D', 'C', 'B', 'A', 'S')),
+  nom         text not null
 );
 
-insert into public.missions (numero, titre, kanji, palier, difficulte, cours) values
-  (1,  'Le flux perturbé',               '流', 'apprenti-infirmier', 'C', 'Cours I.1'),
-  (2,  'Préparer la salle',              '清', 'apprenti-infirmier', 'D', 'Cours I.2'),
-  (3,  'Poser le diagnostic',            '診', 'apprenti-infirmier', 'C', 'Cours I.3'),
-  (4,  'Stabiliser une urgence',         '急', 'apprenti-infirmier', 'B', 'Cours I.4'),
-  (5,  'La prise de sang',               '血', 'apprenti-infirmier', 'C', 'Prise de sang'),
-  (6,  'Nuit au laboratoire',            '検', 'apprenti-infirmier', 'C', 'Prise de sang'),
-  (7,  'La banque du sang',              '輸', 'apprenti-infirmier', 'B', 'Prise de sang'),
-  (8,  'L''éclat de kunai',              '刀', 'infirmier-medecin',  'A', 'Cours 2.1'),
-  (9,  'Kaiseki Kenshin',                '球', 'infirmier-medecin',  'B', 'Cours 2.2'),
-  (10, 'Calmer la douleur',              '痛', 'infirmier-medecin',  'B', 'Cours 2.3'),
-  (11, 'Le triage',                      '選', 'infirmier-medecin',  'S', 'Cours 2.4')
-on conflict (numero) do update set
-  titre = excluded.titre, kanji = excluded.kanji, palier = excluded.palier,
-  difficulte = excluded.difficulte, cours = excluded.cours;
+insert into public.exo_exercices (id, ordre, groupe, kanji, difficulte, nom) values
+  ('compression',    1, 'urgence', '止', 'C', 'Arrêter l’hémorragie'),
+  ('voies',          2, 'urgence', '息', 'B', 'Dégager la gorge'),
+  ('massage',        3, 'urgence', '心', 'B', 'Massage cardiaque'),
+  ('garrot',         4, 'urgence', '縛', 'C', 'Poser un garrot'),
+  ('fracture',       5, 'urgence', '骨', 'B', 'Réaligner l’os'),
+  ('bandage',        6, 'urgence', '包', 'C', 'Bandage à la bonne tension'),
+  ('incision',       7, 'bloc',    '切', 'B', 'Inciser au scalpel'),
+  ('ecarteur',       8, 'bloc',    '開', 'B', 'Poser l’écarteur'),
+  ('eclat',          9, 'bloc',    '摘', 'A', 'Retirer l’éclat de kunai'),
+  ('tissus',        10, 'bloc',    '鋏', 'A', 'Couper les tissus morts'),
+  ('suture',        11, 'bloc',    '縫', 'B', 'Points de suture'),
+  ('plateau',       12, 'soin',    '整', 'D', 'Préparer le plateau'),
+  ('nettoyage',     13, 'soin',    '浄', 'D', 'Nettoyer une plaie'),
+  ('prise',         14, 'soin',    '採', 'B', 'Prise de sang'),
+  ('injection',     15, 'soin',    '針', 'B', 'Doser l’injection'),
+  ('douleur',       16, 'soin',    '痛', 'B', 'Calmer la douleur'),
+  ('centrifugeuse', 17, 'labo',    '遠', 'C', 'La centrifugeuse'),
+  ('groupes',       18, 'labo',    '型', 'B', 'Groupes sanguins'),
+  ('banque',        19, 'labo',    '輸', 'A', 'La banque du sang'),
+  ('flux',          20, 'chakra',  '流', 'B', 'Le flux perturbé'),
+  ('kaiseki',       21, 'chakra',  '解', 'A', 'Kaiseki Kenshin'),
+  ('loupe',         22, 'chakra',  '診', 'B', 'Lire les signes'),
+  ('triage',        23, 'chakra',  '選', 'S', 'Triage de guerre'),
+  ('chakra',        24, 'chakra',  '癒', 'C', 'Main curative')
+on conflict (id) do update set
+  ordre = excluded.ordre, groupe = excluded.groupe, kanji = excluded.kanji,
+  difficulte = excluded.difficulte, nom = excluded.nom;
 
--- ---------- joueurs ----------
-create table if not exists public.joueurs (
-  id       uuid primary key default auth.uid() references auth.users (id) on delete cascade,
-  pseudo   text not null default 'Soignant' check (char_length(btrim(pseudo)) between 2 and 32),
-  cree_le  timestamptz not null default now()
-);
-
--- ---------- parties : une ligne par essai, réussi ou non ----------
-create table if not exists public.parties (
+-- ---------- les soignants : un par navigateur ----------
+create table if not exists public.exo_soignants (
   id         bigint generated always as identity primary key,
-  joueur     uuid not null default auth.uid() references public.joueurs (id) on delete cascade,
-  mission    smallint not null references public.missions (numero),
+  empreinte  text not null unique check (empreinte ~ '^[0-9a-f]{64}$'),
+  pseudo     text not null default 'Soignant' check (char_length(btrim(pseudo)) between 2 and 32),
+  cree_le    timestamptz not null default now()
+);
+
+-- ---------- une ligne par essai, réussi ou non ----------
+create table if not exists public.exo_parties (
+  id         bigint generated always as identity primary key,
+  soignant   bigint not null references public.exo_soignants (id) on delete cascade,
+  exercice   text not null references public.exo_exercices (id),
   mode       text not null default 'normal' check (mode in ('normal', 'expert')),
   reussi     boolean not null,
-  rang       char(1) check (rang in ('D', 'C', 'B', 'A', 'S')),
+  rang       text check (rang in ('D', 'C', 'B', 'A', 'S')),
   score      integer not null check (score between 0 and 1000),
   temps_ms   integer not null check (temps_ms between 0 and 1800000),
-  combo_max  smallint not null default 0 check (combo_max between 0 and 999),
+  combo_max  integer not null default 0 check (combo_max between 0 and 999),
   erreurs    jsonb not null default '[]'::jsonb check (jsonb_typeof(erreurs) = 'array' and pg_column_size(erreurs) < 4096),
   jouee_le   timestamptz not null default now(),
-  constraint rang_si_reussi check (reussi = (rang is not null))
+  constraint exo_rang_si_reussi check (reussi = (rang is not null))
 );
-create index if not exists parties_joueur_idx on public.parties (joueur, mission, mode, score desc);
-create index if not exists parties_classement_idx on public.parties (mission, mode, score desc, temps_ms) where reussi;
+create index if not exists exo_parties_soignant_idx on public.exo_parties (soignant, exercice, mode, score desc);
+create index if not exists exo_parties_jour_idx on public.exo_parties (soignant, jouee_le);
+create index if not exists exo_parties_classement_idx on public.exo_parties (exercice, mode, score desc, temps_ms) where reussi;
 
--- ---------- sécurité : chacun ne lit et n'écrit que ses propres parties ----------
-alter table public.missions enable row level security;
-alter table public.joueurs  enable row level security;
-alter table public.parties  enable row level security;
+-- ---------- sécurité : tables fermées, tout passe par les fonctions ----------
+alter table public.exo_exercices enable row level security;
+alter table public.exo_soignants enable row level security;
+alter table public.exo_parties   enable row level security;
 
-drop policy if exists "missions lisibles" on public.missions;
-create policy "missions lisibles" on public.missions for select to anon, authenticated using (true);
+drop policy if exists "exercices lisibles" on public.exo_exercices;
+create policy "exercices lisibles" on public.exo_exercices for select to anon, authenticated using (true);
 
-drop policy if exists "lire son profil" on public.joueurs;
-create policy "lire son profil" on public.joueurs for select to authenticated using (id = (select auth.uid()));
-drop policy if exists "créer son profil" on public.joueurs;
-create policy "créer son profil" on public.joueurs for insert to authenticated with check (id = (select auth.uid()));
-drop policy if exists "changer son pseudo" on public.joueurs;
-create policy "changer son pseudo" on public.joueurs for update to authenticated using (id = (select auth.uid())) with check (id = (select auth.uid()));
+revoke all on public.exo_exercices, public.exo_soignants, public.exo_parties from public, anon, authenticated;
+grant select on public.exo_exercices to anon, authenticated;
 
-drop policy if exists "lire ses parties" on public.parties;
-create policy "lire ses parties" on public.parties for select to authenticated using (joueur = (select auth.uid()));
--- aucune règle d'insertion directe : tout passe par enregistrer_partie()
-
--- ---------- le mode expert exige un rang A ou S en normal ----------
-create or replace function public.expert_debloque(p_mission smallint)
-returns boolean language sql stable security invoker set search_path = '' as $$
-  select exists (select 1 from public.parties
-                 where joueur = (select auth.uid()) and mission = p_mission and mode = 'normal' and rang in ('A', 'S'));
+-- ---------- retrouver un soignant par sa clé (fonction interne) ----------
+create or replace function public.exo_soignant(p_cle uuid)
+returns bigint language sql stable security definer set search_path = '' as $$
+  select id from public.exo_soignants where empreinte = encode(sha256(convert_to(p_cle::text, 'UTF8')), 'hex');
 $$;
 
 -- ---------- enregistrer une partie ----------
--- Le rang est recalculé ici depuis le score : le navigateur ne peut pas s'attribuer un S.
-create or replace function public.enregistrer_partie(
-  p_mission smallint, p_mode text, p_reussi boolean, p_score integer, p_temps_ms integer, p_combo_max smallint, p_erreurs jsonb default '[]'::jsonb)
-returns public.parties language plpgsql security definer set search_path = '' as $$
+-- Le rang est recalculé ici à partir du score, avec les mêmes seuils que js/scores.js.
+create or replace function public.exo_enregistrer(
+  p_cle uuid, p_exercice text, p_mode text, p_reussi boolean, p_score integer, p_temps_ms integer,
+  p_combo_max integer default 0, p_erreurs jsonb default '[]'::jsonb)
+returns text language plpgsql security definer set search_path = '' as $$
 declare
-  moi uuid := auth.uid();
-  ligne public.parties;
+  moi bigint;
+  le_rang text;
 begin
-  if moi is null then raise exception 'Connexion requise' using errcode = '28000'; end if;
-  if p_mode = 'expert' and not exists (select 1 from public.parties where joueur = moi and mission = p_mission and mode = 'normal' and rang in ('A', 'S')) then
+  if p_cle is null then raise exception 'Clé manquante' using errcode = '22004'; end if;
+  moi := public.exo_soignant(p_cle);
+  if p_mode = 'expert' and not exists (
+    select 1 from public.exo_parties where soignant = moi and exercice = p_exercice and mode = 'normal' and rang in ('A', 'S')) then
     raise exception 'Mode expert verrouillé' using errcode = '42501';
   end if;
-  insert into public.joueurs (id) values (moi) on conflict (id) do nothing;
-  insert into public.parties (joueur, mission, mode, reussi, rang, score, temps_ms, combo_max, erreurs)
-  values (moi, p_mission, p_mode, p_reussi,
-          case when not p_reussi then null when p_score >= 920 then 'S' when p_score >= 800 then 'A' when p_score >= 650 then 'B' when p_score >= 480 then 'C' else 'D' end,
-          p_score, p_temps_ms, p_combo_max, coalesce(p_erreurs, '[]'::jsonb))
-  returning * into ligne;
-  return ligne;
+  if moi is null then
+    insert into public.exo_soignants (empreinte) values (encode(sha256(convert_to(p_cle::text, 'UTF8')), 'hex'))
+    on conflict (empreinte) do update set empreinte = excluded.empreinte returning id into moi;
+  elsif (select count(*) from public.exo_parties where soignant = moi and jouee_le > now() - interval '1 day') >= 1000 then
+    raise exception 'Trop de parties aujourd''hui' using errcode = '54000';
+  end if;
+  le_rang := case when not p_reussi then null when p_score >= 920 then 'S' when p_score >= 800 then 'A'
+                  when p_score >= 650 then 'B' when p_score >= 480 then 'C' else 'D' end;
+  insert into public.exo_parties (soignant, exercice, mode, reussi, rang, score, temps_ms, combo_max, erreurs)
+  values (moi, p_exercice, p_mode, p_reussi, le_rang, p_score, p_temps_ms, p_combo_max, coalesce(p_erreurs, '[]'::jsonb));
+  return le_rang;
 end $$;
 
 -- ---------- mes records ----------
-create or replace view public.mes_records with (security_invoker = true) as
-  select distinct on (mission, mode) mission, mode, rang, score, temps_ms, combo_max, jouee_le
-  from public.parties where reussi and joueur = (select auth.uid())
-  order by mission, mode, score desc, temps_ms;
+create or replace function public.exo_mes_records(p_cle uuid)
+returns table (exercice text, mode text, rang text, score integer, temps_ms integer, combo_max integer, jouee_le timestamptz)
+language sql stable security definer set search_path = '' as $$
+  select distinct on (p.exercice, p.mode) p.exercice, p.mode, p.rang, p.score, p.temps_ms, p.combo_max, p.jouee_le
+  from public.exo_parties p where p.reussi and p.soignant = public.exo_soignant(p_cle)
+  order by p.exercice, p.mode, p.score desc, p.temps_ms;
+$$;
 
--- ---------- classement : meilleur score de chacun, sans identifiant ----------
-create or replace function public.classement(p_mission smallint, p_mode text default 'normal', p_limite integer default 20)
-returns table (place bigint, pseudo text, rang char(1), score integer, temps_ms integer)
+-- ---------- choisir son pseudo pour le classement ----------
+create or replace function public.exo_pseudo(p_cle uuid, p_pseudo text)
+returns void language sql security definer set search_path = '' as $$
+  update public.exo_soignants set pseudo = btrim(p_pseudo) where id = public.exo_soignant(p_cle);
+$$;
+
+-- ---------- classement : le meilleur score de chacun, sans identifiant ----------
+create or replace function public.exo_classement(p_exercice text, p_mode text default 'normal', p_limite integer default 20)
+returns table (place bigint, pseudo text, rang text, score integer, temps_ms integer)
 language sql stable security definer set search_path = '' as $$
   with meilleur as (
-    select distinct on (p.joueur) p.joueur, p.rang, p.score, p.temps_ms
-    from public.parties p where p.reussi and p.mission = p_mission and p.mode = p_mode
-    order by p.joueur, p.score desc, p.temps_ms)
-  select row_number() over (order by m.score desc, m.temps_ms), j.pseudo, m.rang, m.score, m.temps_ms
-  from meilleur m join public.joueurs j on j.id = m.joueur
+    select distinct on (p.soignant) p.soignant, p.rang, p.score, p.temps_ms
+    from public.exo_parties p where p.reussi and p.exercice = p_exercice and p.mode = p_mode
+    order by p.soignant, p.score desc, p.temps_ms)
+  select row_number() over (order by m.score desc, m.temps_ms), s.pseudo, m.rang, m.score, m.temps_ms
+  from meilleur m join public.exo_soignants s on s.id = m.soignant
   order by m.score desc, m.temps_ms limit least(greatest(p_limite, 1), 100);
 $$;
 
 -- ---------- droits ----------
-revoke all on public.missions, public.joueurs, public.parties, public.mes_records from anon, authenticated;
-grant select on public.missions to anon, authenticated;
-grant select, insert, update (pseudo) on public.joueurs to authenticated;
-grant select on public.parties, public.mes_records to authenticated;
-revoke execute on function public.enregistrer_partie(smallint, text, boolean, integer, integer, smallint, jsonb), public.classement(smallint, text, integer), public.expert_debloque(smallint) from public, anon;
-grant execute on function public.enregistrer_partie(smallint, text, boolean, integer, integer, smallint, jsonb), public.classement(smallint, text, integer), public.expert_debloque(smallint) to authenticated;
+revoke execute on function
+  public.exo_soignant(uuid), public.exo_enregistrer(uuid, text, text, boolean, integer, integer, integer, jsonb),
+  public.exo_mes_records(uuid), public.exo_pseudo(uuid, text), public.exo_classement(text, text, integer)
+  from public, anon, authenticated;
+grant execute on function
+  public.exo_enregistrer(uuid, text, text, boolean, integer, integer, integer, jsonb),
+  public.exo_mes_records(uuid), public.exo_pseudo(uuid, text), public.exo_classement(text, text, integer)
+  to anon, authenticated;
+
+commit;
