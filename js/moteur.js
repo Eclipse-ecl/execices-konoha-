@@ -35,7 +35,9 @@
       /* zone = rectangle utile (monde) : on réduit ou on agrandit pour qu'il tienne, sans jamais montrer de bord vide */
       if (s && s.zone) { const zw = r ? s.zone[1] : s.zone[0], zh = r ? s.zone[0] : s.zone[1]; k = Math.max(k, Math.min(this.w / zw, (this.h - hud * 2) / zh)); } let X = r ? H - f.y : f.x, Y = r ? f.x : f.y;
       const mx = this.w / 2 / k, my = this.h / 2 / k; X = D.borne(X, mx, Math.max(mx, w - mx)); Y = D.borne(Y - hud / k, my, Math.max(my, h - my));
-      this.vue = { k, r, X, Y, H, W }; this.portrait = p; if (s && s.sang) s.sang.pente = r ? [1, 0.12] : [0.12, 1];
+      this.vue = { k, r, X, Y, H, W }; this.portrait = p; this.fondVue = null; this.el.style.setProperty('--indice', p && s && s.indice ? s.indice + 'px' : '');
+      /* scène libre : le décor couvre l'écran, le premier plan est mis à l'échelle à part pour tenir en entier */
+      if (s && s.libre) { this.fondVue = this.vue; const c = s.libre(p), bas = p ? 118 : 26, haut = p ? 84 : 26; k = Math.min(this.w / c[2], (this.h - haut - bas) / c[3]); this.vue = { k, r: false, X: c[0], Y: c[1] + (bas - haut) / 2 / k, H, W }; } if (s && s.sang) s.sang.pente = r ? [1, 0.12] : [0.12, 1];
     }
     /* dx, dy de la scène : tout le corps se déplace (respiration, spasme) */
     versEcran(x, y) { if (this.scene) { x += this.scene.dx || 0; y += this.scene.dy || 0; } const v = this.vue, a = v.r ? v.H - y : x, b = v.r ? x : y; return [(a - v.X) * v.k + this.w / 2 + this.sx0, (b - v.Y) * v.k + this.h / 2 + this.sy0]; }
@@ -97,7 +99,7 @@
     }
 
     dessine() {
-      const s = this.scene, x = this.x; if (!s) return; const v = this.vue, g = this.dg;
+      const s = this.scene, x = this.x; if (!s) return; let v = this.fondVue || this.vue; const g = this.dg;
       if (s.peindre) s.peindre(this.rendu, this);
       else {
         /* pixels écran → monde, rangé par colonnes pour WebGL */
@@ -106,7 +108,7 @@
         const base = { uInv: inv, uTaille: [v.W, v.H], uCentre: [v.W / 2, v.H / 2], uLampe: [250, -300], uMain: [this.ptr.x, this.ptr.y], uT: this.t % 1000, uSouffle: 0, uPale: this.pale || 0, uCyan: 0, uCyanX: 0.62, uDent: 0, uDentC: [750, 500], uNoir: this.noir, uRouge: this.rouge * 0.5, uH: this.fond.height, uVacille: 0.012 * D.vague(this.t * 3, 2) };
         this.rendu.peindre('peau', { uPhoto: { cle: 'photo', src: s.photo }, uPlaie: { cle: 'plaie', src: s.plaie || KZ.vide }, uSang: { cle: 'sang', src: s.sang ? s.sang.c : KZ.vide, frais: s.sang && s.sang.sale } }, Object.assign(base, s.peau ? s.peau() : null)); if (s.sang) s.sang.sale = false;
       }
-      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, this.toile.width, this.toile.height); x.save(); x.scale(this.d, this.d);
+      v = this.vue; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, this.toile.width, this.toile.height); x.save(); x.scale(this.d, this.d);
       if (s.dessine && !s.peindre) { x.save(); x.translate(this.w / 2 + this.sx0, this.h / 2 + this.sy0); x.scale(v.k, v.k); x.translate(-v.X, -v.Y); if (v.r) x.transform(0, 1, -1, 0, v.H, 0); x.translate(s.dx || 0, s.dy || 0); s.dessine(x, this); x.restore(); }
       if (s.ecran) s.ecran(x, this);
       this.effets(x); x.restore();

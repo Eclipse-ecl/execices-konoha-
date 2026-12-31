@@ -1,0 +1,38 @@
+/* Groupes sanguins : mélanger, laisser réagir, lire les amas et classer le tube, plusieurs plaques à la fois. */
+(function () {
+  'use strict';
+  const KZ = window.KZ, { D, S, Son } = KZ, E = KZ.ENCRE, NOMS = ['A', 'B', 'AB', 'O'], TEINTE = { A: ['#5a8fe0', '#cfe0fa'], B: ['#e8b93c', '#fbeec2'] };
+  class Scene {
+    constructor(J) { this.J = J; this.photo = KZ.Images.labo; this.libre = (p) => p ? [500, 640, 860, 1290] : [750, 505, 1400, 930]; this.total = J.aide ? 10 : 14; const b = []; while (b.length < this.total) b.push(...D.melange(NOMS)); this.file = b.slice(0, this.total); this.plq = [0, 1, 2].map(() => null); this.fait = 0; this.n = 0; this.ran = { A: 0, B: 0, AB: 0, O: 0 }; this.att = [0.1, 0.9, 1.9]; }
+    entre() { this.J.dire('Mélange les deux puits en rond'); }
+    lp(i) { return this.J.portrait ? [340, 190 + i * 285] : [280 + i * 470, 300]; }
+    lt(i) { const [X, Y] = this.lp(i); return this.J.portrait ? [X + 385, Y - 6] : [X, Y + 292]; }
+    lr(j) { return this.J.portrait ? [190 + j * 207, 1130, 186, 220] : [255 + j * 330, 855, 270, 190]; }
+    puits(i, k) { const [X, Y] = this.lp(i); return [X + (k ? 100 : -100), Y]; }
+    neuf(i) { if (this.n >= this.total) return; const g = this.file[this.n++], o = this.J.aide || Math.random() < 0.5 ? ['A', 'B'] : ['B', 'A']; this.plq[i] = { g, o, m: [0, 0], r: [0, 0], amas: o.map((l) => g.includes(l)), lent: o.map(() => D.hasard(0.8, this.J.aide ? 1.5 : 2.3)), faible: o.map(() => Math.random() < 0.3), bulles: o.map(() => Math.random() < 0.35), t: 0, s: Math.floor(Math.random() * 999), v: 0 }; Son.metal(0.3); }
+    bas(p) { for (let i = 0; i < 3; i++) { const q = this.plq[i]; if (!q) continue; const t = this.lt(i); if (Math.abs(p.x - t[0]) < 62 && Math.abs(p.y - t[1]) < 118) { this.k = q; this.ki = i; Son.metal(0.4); return; } for (let k = 0; k < 2; k++) if (D.dist(p.x, p.y, ...this.puits(i, k)) < 96) { this.mel = [i, k]; this.lx = p.x; this.ly = p.y; return; } } }
+    haut(p) {
+      this.mel = null; const q = this.k, i = this.ki, J = this.J; this.k = null; if (!q) return; for (let j = 0; j < 4; j++) { const [X, Y, w, h] = this.lr(j); if (Math.abs(p.x - X) < w / 2 + 14 && Math.abs(p.y - Y) < h / 2 + 30) { if (q.m[0] < 1 || q.m[1] < 1) { J.note('rate', p.x, p.y, 'melange'); J.blesser(5); return; } const ok = NOMS[j] === q.g; J.note(ok ? (q.t < 6.5 ? 'parfait' : 'bien') : 'rate', X, Y - 40, ok ? null : q.r.some((r, k) => q.amas[k] && r < 0.8) ? 'tot' : 'erreur', 1.5); if (ok) { J.soigner(4); this.ran[q.g]++; } else J.blesser(16); this.plq[i] = null; this.att[i] = 0.45; this.fait++; Son.metal(0.8); if (this.fait >= this.total) J.finir(true); return; } }
+    }
+    maj(dt) {
+      const J = this.J, p = J.ptr; J.drain = 1.15; for (let i = 0; i < 3; i++) { const q = this.plq[i]; if (!q) { this.att[i] -= dt; if (this.att[i] < 0) this.neuf(i); continue; } q.t += dt; q.v = Math.min(1, q.v + dt * 4); for (let k = 0; k < 2; k++) if (q.m[k] >= 1) q.r[k] = Math.min(1, q.r[k] + dt / q.lent[k]); }
+      if (this.mel && p.bas) { const [i, k] = this.mel, q = this.plq[i], c = this.puits(i, k), v = D.dist(p.x, p.y, this.lx, this.ly); this.lx = p.x; this.ly = p.y; if (!q || D.dist(p.x, p.y, ...c) > 120) return; if (q.m[k] < 1) { q.m[k] = Math.min(1, q.m[k] + v / 420); if ((this.son = (this.son || 0) - dt) < 0 && v > 2) { this.son = 0.12; Son.frotte(0.3); } if (q.m[k] >= 1) { Son.sang(0.2); J.eclats(...J.versEcran(...c), TEINTE[q.o[k]][0], 7); if (q.m[1 - k] >= 1) J.dire('Lis les amas, puis range le tube'); } } }
+    }
+    goutte(x, X, Y, q, k) {
+      const l = q.o[k], R = 74, g = D.graine(q.s + k * 77), m = q.m[k], r = q.r[k]; D.ovale(x, X, Y, R + 9, R + 9, E); D.ovale(x, X, Y, R + 3, R + 3, TEINTE[l][0]); D.ovale(x, X, Y, R - 5, R - 5, E); D.ovale(x, X, Y, R - 9, R - 9, m < 1 ? D.fondre('#ffffff', TEINTE[l][1], 0.8) : D.fondre('#c2202e', '#f7d9d2', q.amas[k] ? D.doux(r) : 0)); x.save(); x.beginPath(); x.arc(X, Y, R - 9, 0, D.TAU); x.clip();
+      if (m < 1) { D.ovale(x, X - 12 * (1 - m), Y, 26 + m * 34, 24 + m * 34, `rgba(194,32,46,${1 - m * 0.1})`); x.lineWidth = 7; x.strokeStyle = 'rgba(120,10,24,.7)'; x.beginPath(); for (let i = 0; i < 24; i++) { const a = i * 0.42 + m * 9, z = i * 2.4 * (0.4 + m); i ? x.lineTo(X + Math.cos(a) * z, Y + Math.sin(a) * z) : x.moveTo(X, Y); } x.stroke(); }
+      else if (q.amas[k]) { const n = q.faible[k] ? 30 : 17, t = q.faible[k] ? 6.5 : 12; for (let i = 0; i < n; i++) { const a = g() * 6.28, z = Math.sqrt(g()) * 56, e = (t + g() * t) * D.doux(r * 1.3 - g() * 0.3); if (e < 1) continue; x.fillStyle = '#5d0814'; S.goutte(x, X + Math.cos(a) * z, Y + Math.sin(a) * z, e + 2.5, D.graine(i)); x.fillStyle = '#b3162a'; S.goutte(x, X + Math.cos(a) * z, Y + Math.sin(a) * z, e, D.graine(i)); } }
+      else { D.ovale(x, X + 14, Y + 16, 56, 52, 'rgba(120,10,24,.28)'); if (q.bulles[k]) for (let i = 0; i < 6; i++) { const a = g() * 6.28, z = Math.sqrt(g()) * 50, e = 4 + g() * 6; x.lineWidth = 2.5; x.strokeStyle = 'rgba(255,240,236,.85)'; x.beginPath(); x.arc(X + Math.cos(a) * z, Y + Math.sin(a) * z, e, 0, D.TAU); x.stroke(); } }
+      D.ovale(x, X - 26, Y - 32, 17, 8, 'rgba(255,255,255,.8)', -0.6); x.restore(); S.texte(x, l, X + 66, Y - 56, 46, TEINTE[l][1]);
+    }
+    dessine(x, J) {
+      x.fillStyle = 'rgba(10,8,20,.45)'; x.fillRect(-3000, -3000, 7500, 7000); for (let j = 0; j < 4; j++) { const [X, Y, w, h] = this.lr(j), p = J.ptr, on = this.k && Math.abs(p.x - X) < w / 2 + 14 && Math.abs(p.y - Y) < h / 2 + 30; D.arrondi(x, X - w / 2 + 8, Y - h / 2 + 12, w, h, 16); x.fillStyle = 'rgba(8,4,14,.45)'; x.fill(); const n = Math.min(4, this.ran[NOMS[j]]); for (let i = 0; i < n; i++) S.tube(x, X - w / 2 + 34 + i * (w - 68) / 3, Y - h * 0.42, 130, [['#a3101f', 0, 0.7]]); D.arrondi(x, X - w / 2, Y - h / 2 + 24, w, h - 24, 16); x.fillStyle = on ? '#c98a4e' : '#a86f3c'; x.fill(); x.save(); x.clip(); x.fillStyle = '#7d4d28'; x.fillRect(X - w / 2, Y + h / 2 - 34, w, 40); x.restore(); D.arrondi(x, X - w / 2, Y - h / 2 + 24, w, h - 24, 16); x.lineWidth = 8; x.strokeStyle = E; x.stroke(); D.arrondi(x, X - 62, Y - 34, 124, 88, 10); x.fillStyle = '#fbf3df'; x.fill(); x.lineWidth = 5; x.stroke(); x.font = '700 66px Outfit, sans-serif'; x.textAlign = 'center'; x.fillStyle = '#8f1d18'; x.fillText(NOMS[j], X, Y + 34); }
+      for (let i = 0; i < 3; i++) { const q = this.plq[i]; if (!q) continue; const [X, Y] = this.lp(i), v = D.sortie(q.v); x.save(); x.globalAlpha = v; x.translate(0, (1 - v) * -60); D.arrondi(x, X - 206 + 10, Y - 118 + 14, 412, 236, 26); x.fillStyle = 'rgba(8,4,14,.45)'; x.fill(); D.arrondi(x, X - 206, Y - 118, 412, 236, 26); x.fillStyle = '#f4f7fa'; x.fill(); x.save(); x.clip(); x.fillStyle = '#c6d0dc'; x.fillRect(X - 206, Y + 86, 412, 40); x.restore(); D.arrondi(x, X - 206, Y - 118, 412, 236, 26); x.lineWidth = 8; x.strokeStyle = E; x.stroke(); this.goutte(x, ...this.puits(i, 0), q, 0); this.goutte(x, ...this.puits(i, 1), q, 1); if (q !== this.k) S.tube(x, ...this.lt(i), 220, [['#a3101f', 0, 0.7]], { ombre: 9 }); x.restore(); }
+      const p = J.ptr; if (this.k) S.tube(x, p.x, p.y, 230, [['#a3101f', 0, 0.7]], { ombre: 24, rot: 0.1 }); else if (this.mel) { x.lineCap = 'round'; for (const [w, c] of [[17, E], [9, '#e8f6fb']]) { x.lineWidth = w; x.strokeStyle = c; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x + 120, p.y - 210); x.stroke(); } }
+    }
+  }
+  KZ.exercice({
+    vie: 84, limite: 70, bpm: 82, debut: (J) => new Scene(J),
+    erreurs: { erreur: ['違', 'Mauvais groupe : la transfusion serait mortelle.'], tot: ['待', 'Classé avant la fin de la réaction.'], melange: ['混', 'Tube classé sans avoir mélangé les deux puits.'] },
+  });
+})();
