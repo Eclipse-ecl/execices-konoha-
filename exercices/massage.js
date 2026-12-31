@@ -16,7 +16,7 @@
         const p = this.d, it = this.der == null ? 0.55 : J.duree - this.der; this.der = J.duree; let n = 'parfait', code = null;
         if (p < 4.2) { n = 'rate'; code = 'faible'; } else if (p > 6.9) { n = 'rate'; code = 'cote'; } else if (p < 4.9 || p > 6.15) n = 'bien';
         if (n !== 'rate') { if (it < 0.4) { n = 'rate'; code = 'vite'; } else if (it > 0.8) { n = 'rate'; code = 'lent'; } else if (it < 0.49 || it > 0.62) n = 'bien'; } if (n === 'parfait' && this.plein) { n = 'bien'; J.faute('relache'); } this.plein = false;
-        J.note(n, this.m[0], this.m[1] - 40, code); J.bpm = D.mix(J.bpm || 60 / it, 60 / it, 0.4); J.battre(n === 'rate' ? 0.4 : 1); if (code === 'cote') { Son.os(); J.blesser(8); } else J.soigner(n === 'parfait' ? 2.1 : n === 'bien' ? 1.3 : 0);
+        J.note(n, this.m[0], this.m[1] - 40, code); J.bpm = D.mix(J.bpm || 60 / it, 60 / it, 0.4); J.battre(n === 'rate' ? 0.4 : 1); if (code === 'cote') { Son.os(); J.blesser(8); } else J.soigner(n === 'parfait' ? 2.1 : n === 'bien' ? 1.6 : 0);
         this.n++; if (this.n >= SERIE) { this.n = 0; this.phase = 'souffle'; this.reste = 2; J.dire('Maintiens pour souffler, regarde le thorax'); }
       } else if (this.phase === 'souffle') {
         const v = this.air; this.vide = true; let n = v > 0.8 && v < 1.04 ? 'parfait' : v > 0.6 && v < 1.18 ? 'bien' : 'rate'; J.note(n, BUT[0], BUT[1] - 150, v < 0.8 ? 'souffle' : n === 'rate' ? 'trop' : null, 2); if (n !== 'rate') J.soigner(6); else J.blesser(4);
@@ -24,8 +24,8 @@
       }
     }
     maj(dt) {
-      const J = this.J, a = this.appui; J.drain = this.phase === 'repart' ? 0 : 1.9; J.pale = D.mix(J.pale, 0.6, dt);
-      if (this.phase === 'masse') { this.d = a ? this.d + dt * 21 * J.vit * (0.85 + 0.3 * Math.sin(J.duree * 1.7)) : Math.max(0, this.d - dt * 34); if (a && this.d > 8.4) this.haut(); this.metro = (this.metro + dt * 110 / 60) % 1; }
+      const J = this.J, a = this.appui; J.drain = this.phase === 'repart' ? 0 : J.aide ? 1.5 : 1.9; J.pale = D.mix(J.pale, 0.6, dt);
+      if (this.phase === 'masse') { this.d = a ? this.d + dt * 28 * J.vit * (1 - this.d / 10) * (1 + 0.12 * Math.sin(J.duree * 1.7)) /* le thorax résiste de plus en plus */ : Math.max(0, this.d - dt * 34); if (a && this.d > 8.4) this.haut(); this.metro = (this.metro + dt * 110 / 60) % 1; }
       else this.d = Math.max(0, this.d - dt * 34);
       if (this.phase === 'souffle') { if (a) { this.air += dt * 0.85 * J.vit; if (this.air > 1.35) this.haut(); } else this.air = Math.max(0, this.air - dt * 1.5); } else this.air = Math.max(0, this.air - dt * 1.5);
       if (this.phase === 'repart') { this.fin += dt; if (this.fin > 0.7 && J.manuel) { J.manuel = false; J.bpm = 72; J.pale = 0; J.vie = Math.min(100, J.vie + 15); Son.chakra(1); } if (this.fin > 2.6) J.finir(true); }

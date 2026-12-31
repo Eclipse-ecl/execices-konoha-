@@ -65,7 +65,7 @@
   };
 
   const depart = async () => {
-    const p = $(`<section class="panneau"><div class="tete"><span class="tampon">${fiche.k}</span><div><h1>${fiche.nom}</h1><p>${fiche.but}</p></div></div><div class="apercu">${geste(fiche.geste)}<div class="fiche"><span>Rang <b>${fiche.rang}</b></span><span>Temps <b>${def.limite || 60} s</b></span><span class="rec">Record <b>aucun</b></span></div></div><div class="boutons"><button class="bouton" type="button">Commencer</button><button class="bouton second ex" type="button" disabled>${I.cadenas}Expert, rang A requis</button></div></section>`);
+    const p = $(`<section class="panneau"><div class="tete"><span class="tampon">${fiche.k}</span><div><h1>${fiche.nom}</h1><p>${fiche.but}</p></div></div><div class="apercu">${geste(fiche.geste)}<div class="fiche"><span>Difficulté <b>${fiche.rang}</b></span><span>Temps <b>${def.limite || 60} s</b></span><span class="rec">Record <b>aucun</b></span></div></div><div class="boutons"><button class="bouton" type="button">Commencer</button><button class="bouton second ex" type="button" disabled>${I.cadenas}Expert, rang A requis</button></div></section>`);
     p.prepend(branche()); panneau(p); const r = await KZ.Scores.record(id, 'normal'), x = await KZ.Scores.expertDebloque(id); if (r) p.querySelector('.rec b').textContent = r.rang + ' · ' + r.score;
     const e = p.querySelector('.ex'); if (x) { e.disabled = false; e.textContent = 'Mode expert'; e.onclick = () => partie(true); } p.querySelector('.bouton').onclick = () => partie(false);
   };

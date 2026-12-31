@@ -110,4 +110,4 @@ h1, h2 { font-family: var(--titre); font-weight: 400; line-height: 1.1; margin: 
 .fautes em { font-style: normal; color: var(--doux); font-size: 14px; } .perdu .rang { filter: grayscale(.4) brightness(.8); }
 .panneau .branche { inset: 0 0 auto auto; height: auto; } .panneau .tete { padding-right: 90px; } .panneau.fin .tete { padding-right: 150px; }
 .bouton.second svg { margin: 0; }
-@media (max-width: 760px) { .voile { padding: 12px 12px 72px; } .dire { bottom: var(--indice, 74px); font-size: 14px; padding: 6px 14px; } .combo { right: 14px; bottom: auto; top: 132px; } .panneau .tete, .panneau.fin .tete { padding-right: 60px; } .geste { width: 84px; height: 84px; } .regle { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .voile { padding: 12px 12px 72px; } .dire { bottom: var(--indice, 74px); font-size: 14px; padding: 6px 14px; } .combo { right: 14px; bottom: auto; top: 132px; } .panneau .tete, .panneau.fin .tete { padding-right: 72px; } .panneau .branche { width: 84px; } .tete h1 { font-size: 26px; } .geste { width: 84px; height: 84px; } .regle { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
