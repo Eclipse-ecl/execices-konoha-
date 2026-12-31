@@ -131,7 +131,7 @@
     async fermer() { const p = passe; garderP(null); if (p) await appel('exo_gerance_fermer', { p_passe: p }).catch(() => {}); },
     liste: () => g('liste'), parties: (id) => g('parties', { p_id: id }), exercices: () => g('exercices'),
     renommer: (id, prenom, nom) => g('renommer', { p_id: id, p_prenom: prenom, p_nom: nom }), reunir: (garde, retire) => g('reunir', { p_garde: garde, p_retire: retire }),
-    effacer: (id) => g('effacer', { p_id: id }), supprimer: (id) => g('supprimer', { p_id: id }),
+    retirer: (id, parties) => g('retirer', { p_id: id, p_parties: parties }), effacer: (id) => g('effacer', { p_id: id }), supprimer: (id) => g('supprimer', { p_id: id }),
     async code(ancien, nouveau) { const p = await g('code', { p_ancien: ancien, p_nouveau: nouveau }); if (p) garderP(p); return !!p; },
     memeNom: (a, b) => plat(a.prenom + ' ' + a.nom) === plat(b.prenom + ' ' + b.nom), nomValide: (t) => NOM.test(propre(t)),
   };

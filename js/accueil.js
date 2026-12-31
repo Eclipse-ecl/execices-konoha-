@@ -30,7 +30,7 @@
   plaques.onkeydown = (e) => { const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!s) return; const i = KZ.Groupes.findIndex((g) => g.id === actif), n = (i + s + KZ.Groupes.length) % KZ.Groupes.length; montrer(KZ.Groupes[n].id); plaques.children[n].focus(); };
   q('.hasard').onclick = (e) => { e.preventDefault(); const a = KZ.Catalogue.filter((f) => !fait(f)), f = D.choix(a.length ? a : KZ.Catalogue); location.href = 'exercice.html?e=' + f.id; };
   const charger = () => KZ.Scores.records().then((r) => { rec = r || {}; compter(); montrer(actif); }).catch(() => { compter(); montrer(actif); });
-  compter(); charger();
+  compter(); charger(); KZ.entree(charger);
   /* le joueur : entrer son nom, le corriger, ou laisser la place à quelqu'un d'autre */
   const demander = (corriger) => { const f = KZ.fenetre(KZ.identite({ corriger, fini: () => { f(); charger(); }, annuler: () => f() })); };
   q('.joueur').onclick = () => {

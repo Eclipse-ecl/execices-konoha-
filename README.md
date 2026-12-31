@@ -22,13 +22,13 @@ Sans réseau, le jeu marche normalement : les parties attendent dans le navigate
 
 ## Prénom et nom
 
-Avant le premier exercice, chaque personne entre le prénom et le nom de son personnage. Ils sont visibles par tout le monde dans le classement. Il n'y a pas de mot de passe : le navigateur garde une clé secrète. Quelqu'un qui joue sur deux appareils apparaît donc deux fois, et la gérance peut réunir ses deux inscriptions.
+À l'ouverture du site, chaque personne entre une seule fois le prénom et le nom de son personnage. Ils sont visibles par tout le monde dans le classement. Il n'y a pas de mot de passe : le navigateur garde une clé secrète. Quelqu'un qui joue sur deux appareils apparaît donc deux fois, et la gérance peut réunir ses deux inscriptions.
 
 ## Classement et gérance
 
 `classement.html` montre à tous le niveau et les réussites de chacun, en général ou pour un exercice. Un rang D rapporte 1 point, un S en rapporte 5, en normal et en expert. Un niveau tous les 12 points, jusqu'au niveau 20.
 
-`gerance.html` demande un code. On y voit toutes les parties et les erreurs de chaque personne, les exercices les plus ratés, et on peut renommer, réunir, effacer des scores ou supprimer quelqu'un. L'accès dure 12 heures. Le code se change depuis la page.
+`gerance.html` demande un code. On y voit toutes les parties et les erreurs de chaque personne, les exercices les plus ratés, et on peut supprimer des tentatives, renommer, réunir, effacer tous les scores ou supprimer quelqu'un. L'accès dure 12 heures. Le code se change depuis la page.
 
 ## Les fichiers
 

@@ -25,5 +25,5 @@
     } catch (e) { if (n === tour) feuille.replaceChildren(rien(panne(e), charger)); }
   };
   quoi.onchange = charger; bascule.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.m; [...bascule.children].forEach((c) => c.setAttribute('aria-pressed', c === b)); charger(); };
-  charger();
+  if (!KZ.entree(charger)) charger();
 })();

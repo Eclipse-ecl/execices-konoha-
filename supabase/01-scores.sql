@@ -345,13 +345,26 @@ begin
   from public.exo_bilan() b join public.exo_soignants s on s.id = b.soignant order by s.nom, s.prenom, s.id;
 end $$;
 
-create or replace function public.exo_gerance_parties(p_passe uuid, p_id bigint)
-returns table (jouee_le timestamptz, exercice text, mode text, reussi boolean, rang text, score integer, temps_ms integer, erreurs text[])
+drop function if exists public.exo_gerance_parties(uuid, bigint);
+create function public.exo_gerance_parties(p_passe uuid, p_id bigint)
+returns table (id bigint, jouee_le timestamptz, exercice text, mode text, reussi boolean, rang text, score integer, temps_ms integer, erreurs text[])
 language plpgsql stable security definer set search_path = '' as $$
 begin
   perform public.exo_gerance_verifier(p_passe);
-  return query select p.jouee_le, p.exercice, p.mode, p.reussi, p.rang, p.score, p.temps_ms, p.erreurs
+  return query select p.id, p.jouee_le, p.exercice, p.mode, p.reussi, p.rang, p.score, p.temps_ms, p.erreurs
   from public.exo_parties p where p.soignant = p_id order by p.jouee_le desc limit 200;
+end $$;
+
+-- supprimer des tentatives choisies ; le niveau et les records sont recalculés tout seuls
+create or replace function public.exo_gerance_retirer(p_passe uuid, p_id bigint, p_parties bigint[])
+returns integer language plpgsql security definer set search_path = '' as $$
+declare
+  n integer;
+begin
+  perform public.exo_gerance_verifier(p_passe);
+  delete from public.exo_parties where soignant = p_id and id = any (p_parties);
+  get diagnostics n = row_count;
+  return n;
 end $$;
 
 -- ce que le groupe rate le plus
@@ -425,7 +438,7 @@ begin
     execute format('revoke execute on function %s from public, anon, authenticated', f.nom);
     if f.proname in ('exo_inscrire', 'exo_enregistrer', 'exo_mes_records', 'exo_classement_general', 'exo_classement', 'exo_fiche',
       'exo_gerance_ouvrir', 'exo_gerance_fermer', 'exo_gerance_liste', 'exo_gerance_parties', 'exo_gerance_exercices',
-      'exo_gerance_renommer', 'exo_gerance_reunir', 'exo_gerance_effacer', 'exo_gerance_supprimer', 'exo_gerance_code') then
+      'exo_gerance_retirer', 'exo_gerance_renommer', 'exo_gerance_reunir', 'exo_gerance_effacer', 'exo_gerance_supprimer', 'exo_gerance_code') then
       execute format('grant execute on function %s to anon, authenticated', f.nom);
     end if;
   end loop;

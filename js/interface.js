@@ -18,26 +18,27 @@
     if (h) h.onclick = aide; el.append(a, ...l, $('<span class="pousse"></span>'), h, t, s);
   };
 
-  /* fenêtre par-dessus la page : Échap ou un clic à côté la ferme */
-  KZ.fenetre = (el, apres) => {
-    const v = $('<div class="voile fixe" role="dialog" aria-modal="true"></div>'), avant = document.activeElement; let ouverte = true; v.append(el); document.body.append(v);
-    const fermer = () => { if (!ouverte) return; ouverte = false; v.remove(); document.removeEventListener('keydown', touche); if (avant && avant.focus) avant.focus({ preventScroll: true }); if (apres) apres(); }, touche = (ev) => { if (ev.key === 'Escape' && document.body.lastElementChild === v) fermer(); };
-    v.onpointerdown = (ev) => { if (ev.target === v) fermer(); }; document.addEventListener('keydown', touche); const b = v.querySelector('input, .bouton'); if (b) b.focus({ preventScroll: true }); return fermer;
+  /* fenêtre par-dessus la page : Échap ou un clic à côté la ferme, sauf si elle est obligatoire */
+  KZ.fenetre = (el, apres, obligatoire) => {
+    const v = $('<div class="voile fixe" role="dialog" aria-modal="true"></div>'), avant = document.activeElement; let ouverte = true; v.append(el); document.body.append(v); const page = document.querySelector('.page'); if (obligatoire && page) page.inert = true;
+    const fermer = () => { if (!ouverte) return; ouverte = false; v.remove(); if (obligatoire && page) page.inert = false; document.removeEventListener('keydown', touche); if (avant && avant.focus) avant.focus({ preventScroll: true }); if (apres) apres(); }, touche = (ev) => { if (!obligatoire && ev.key === 'Escape' && document.body.lastElementChild === v) fermer(); };
+    v.onpointerdown = (ev) => { if (!obligatoire && ev.target === v) fermer(); }; document.addEventListener('keydown', touche); const b = v.querySelector('input, .bouton'); if (b) b.focus({ preventScroll: true }); return fermer;
   };
 
   /* explications d'un exercice : les gestes dans l'ordre, ce qu'il faut reconnaître, ce qui fait échouer */
   const fr = (h) => h.replace(/ ([:!?;])/g, '\u00a0$1');
   KZ.explique = (id) => { const x = KZ.Explications[id]; return $(fr(`<div class="explique"><ol>${x.faire.map((t) => `<li>${t}</li>`).join('')}</ol>${x.memo.length ? `<div class="memo">${x.memo.map((m) => `<div><b>${m[0]}</b><span>${m[1]}</span></div>`).join('')}</div>` : ''}<p class="gare"><b>気</b><span>${x.gare}</span></p></div>`)); };
 
-  /* qui joue : le prénom et le nom sont demandés avant le premier exercice */
+  /* qui joue : le prénom et le nom sont demandés une fois, à l'ouverture du site, puis gardés par le navigateur */
   KZ.identite = ({ corriger, fini, annuler }) => {
     const j = corriger ? KZ.Scores.joueur() : null, autres = corriger ? [] : KZ.Scores.joueurs(), p = $(`<form class="panneau identite" novalidate><div class="tete"><span class="tampon">名</span><div><h1>${corriger ? 'Corriger mon nom' : 'Qui es-tu ?'}</h1><p>Le prénom et le nom de ton personnage.</p></div></div>
       ${autres.length ? '<div class="connus"></div>' : ''}<div class="champs"><label>Prénom<input name="prenom" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" required></label><label>Nom<input name="nom" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" required></label></div>
-      <p class="note">Tout le monde les verra dans le classement.</p><p class="alerte" role="alert" hidden></p><div class="boutons"><button class="bouton" type="submit">${corriger ? 'Enregistrer' : 'Continuer'}</button>${annuler ? '<button class="bouton second non" type="button">Annuler</button>' : ''}</div></form>`);
+      <p class="note">${corriger ? '' : 'À entrer une seule fois sur cet appareil. '}Tout le monde les verra dans le classement.</p><p class="alerte" role="alert" hidden></p><div class="boutons"><button class="bouton" type="submit">${corriger ? 'Enregistrer' : 'Entrer'}</button>${annuler ? '<button class="bouton second non" type="button">Annuler</button>' : ''}</div></form>`);
     if (j) { p.prenom.value = j.prenom; p.nom.value = j.nom; } const faire = async (a, b) => { const e = await KZ.Scores.inscrire(a, b, corriger), z = p.querySelector('.alerte'); z.hidden = !e; z.textContent = e || ''; if (!e) fini(); };
     for (const a of autres) { const b = $('<button type="button"></button>'); b.textContent = a.prenom + ' ' + a.nom; b.onclick = () => faire(a.prenom, a.nom); p.querySelector('.connus').append(b); }
     p.onsubmit = (ev) => { ev.preventDefault(); faire(p.prenom.value, p.nom.value); }; if (annuler) p.querySelector('.non').onclick = annuler; return p;
   };
+  KZ.entree = (apres) => { if (KZ.Scores.joueur()) return false; const f = KZ.fenetre(KZ.identite({ fini: () => { f(); apres(); } }), null, true); return true; };
   theme();
 
   /* petit dessin animé du geste à faire : il montre comment bouger, jamais la bonne réponse */
