@@ -39,7 +39,12 @@
       if (this.phase === 'souffle') { const g = J.vue.r ? [690, 380] : [1080, 640]; x.save(); x.translate(...g); x.rotate(r); S.arc(x, 0, 0, 92, this.air / 1.35, 0.8 / 1.35, 1.04 / 1.35, J.aide); S.texte(x, '息', 0, 26, 66); x.restore(); }
       if (this.phase === 'repart') S.chakra(x, 752, 700, 200 + 26 * Math.exp(-J.phase * 5), J.t, '#6dffb0', D.borne(this.fin - 0.5, 0, 1) * 0.8);
     }
-    mains(x, X, Y, r, e, o) { S.sprite(x, 'mains', X, Y, 760 * e, { ax: 0.5, ay: 0.36, rot: r, ombre: o }); }
+    mains(x, X, Y, r, e, o) {
+      /* les manches continuent hors de l'écran, vers le soignant */
+      S.sprite(x, 'mains', X, Y, 760 * e, { ax: 0.5, ay: 0.36, rot: r, ombre: o }); const h = 760 * e, w = h * 560 / 825, P = (u, v) => [(u / 468 - 0.5) * w, (v / 690 - 0.36) * h]; x.save(); x.translate(X, Y); x.rotate(r);
+      for (const [a, da, b, db] of [[P(1, 686), [-28, 102], P(161, 686), [-14, 60]], [P(466, 686), [27, 100], P(307, 686), [15, 60]]]) { const l = h * 1.9, t = (p, d) => { const n = Math.hypot(...d); return [p[0] + d[0] / n * l, p[1] + d[1] / n * l]; }, a2 = t(a, da), b2 = t(b, db), m = (u) => [D.mix(b[0], a[0], u), D.mix(b[1], a[1], u)], m2 = (u) => [D.mix(b2[0], a2[0], u), D.mix(b2[1], a2[1], u)]; const pol = (pts, c) => { x.fillStyle = c; x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); x.fill(); }; const om = o / Math.SQRT2; pol([a, b, b2, a2].map((p) => [p[0] + om, p[1] + om]), 'rgba(36,18,28,.3)'); pol([a, b, b2, a2], '#dfe3f5'); pol([b, m(0.3), m2(0.36), b2], '#c0cdec'); D.trait(x, [a, a2], 4.5, KZ.ENCRE); D.trait(x, [b, b2], 4.5, KZ.ENCRE); }
+      x.restore(); S.sprite(x, 'mains', X, Y, 760 * e, { ax: 0.5, ay: 0.36, rot: r });
+    }
   }
   KZ.exercice({
     vie: 52, limite: 60, etapes: ['一', '二'], debut: (J) => new Scene(J),
