@@ -47,7 +47,7 @@
       if(vers<-.15&&k<.5)s=vec3(.4,.015,.05);
       s*=lm;
       float reflet=smoothstep(.29,.32,k)*(1.-smoothstep(.4,.44,k))*step(.55,vers)*step(.35,bruit(w*.045+3.));
-      s=mix(s,vec3(1.,.8,.76),reflet*step(.015,pente));
+      s=mix(s,vec3(.95,.36,.36)*lm,reflet*step(.02,pente));
       c=mix(c,c*vec3(.62,.5,.6),smoothstep(.05,.13,h)*(1.-al)*step(vers,.1)*.8);
       c=mix(c,s,al);
       c=mix(c,encre,al*(1.-smoothstep(.215,.24,k))*.92);

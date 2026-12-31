@@ -43,7 +43,7 @@
     combo(n) { comboEl.textContent = n + ' de suite'; comboEl.classList.toggle('on', n >= 3); },
     battement() { battu = 0; coeur.animate([{ transform: 'scale(1.32)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' }); },
     etape(i) { const e = q('.gestes').children[i]; if (e) e.classList.add('fait'); },
-    dire(t) { direEl.textContent = t || ''; direEl.classList.toggle('on', !!t); },
+    dire(t) { if (t) direEl.textContent = t; direEl.classList.toggle('on', !!t); },
     maj(j, dt) {
       const v = D.borne(j.vie / 100, 0, 1), c = v > 0.55 ? '#5fbf86' : v > 0.28 ? '#e8b25a' : '#ff6464'; hudEl.style.setProperty('--c', c);
       q('.vie').style.transform = q('.trace').style.transform = `scaleX(${v})`; q('.bpm').textContent = Math.round(j.bpm);
