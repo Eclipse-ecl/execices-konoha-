@@ -35,16 +35,17 @@
       /* zone = rectangle utile (monde) : on réduit ou on agrandit pour qu'il tienne, sans jamais montrer de bord vide */
       if (s && s.zone) { const zw = r ? s.zone[1] : s.zone[0], zh = r ? s.zone[0] : s.zone[1]; k = Math.max(k, Math.min(this.w / zw, (this.h - hud * 2) / zh)); } let X = r ? H - f.y : f.x, Y = r ? f.x : f.y;
       const mx = this.w / 2 / k, my = this.h / 2 / k; X = D.borne(X, mx, Math.max(mx, w - mx)); Y = D.borne(Y - hud / k, my, Math.max(my, h - my));
-      this.vue = { k, r, X, Y, H, W }; this.portrait = p;
+      this.vue = { k, r, X, Y, H, W }; this.portrait = p; if (s && s.sang) s.sang.pente = r ? [1, 0.12] : [0.12, 1];
     }
-    versEcran(x, y) { const v = this.vue, a = v.r ? v.H - y : x, b = v.r ? x : y; return [(a - v.X) * v.k + this.w / 2 + this.sx0, (b - v.Y) * v.k + this.h / 2 + this.sy0]; }
-    versMonde(sx, sy) { const v = this.vue, a = (sx - this.w / 2) / v.k + v.X, b = (sy - this.h / 2) / v.k + v.Y; return v.r ? [b, v.H - a] : [a, b]; }
+    /* dx, dy de la scène : tout le corps se déplace (respiration, spasme) */
+    versEcran(x, y) { if (this.scene) { x += this.scene.dx || 0; y += this.scene.dy || 0; } const v = this.vue, a = v.r ? v.H - y : x, b = v.r ? x : y; return [(a - v.X) * v.k + this.w / 2 + this.sx0, (b - v.Y) * v.k + this.h / 2 + this.sy0]; }
+    versMonde(sx, sy) { const v = this.vue, a = (sx - this.w / 2) / v.k + v.X, b = (sy - this.h / 2) / v.k + v.Y, p = v.r ? [b, v.H - a] : [a, b]; if (this.scene) { p[0] -= this.scene.dx || 0; p[1] -= this.scene.dy || 0; } return p; }
     place(e) { const r = this.toile.getBoundingClientRect(), p = this.ptr; p.sx = e.clientX - r.left; p.sy = e.clientY - r.top; p.doigt = e.pointerType === 'touch'; if (p.doigt && this.scene && this.scene.decale) p.sy -= this.scene.decale; p.vu = true; [p.x, p.y] = this.versMonde(p.sx, p.sy); }
     get sx0() { return this._sx || 0; } get sy0() { return this._sy || 0; }
 
     /* ---------- partie ---------- */
     demarrer(cfg) {
-      Object.assign(this, { vie: cfg.vie, vieMax: 100, limite: cfg.limite, reste: cfg.limite, expert: cfg.expert, notes: [], erreurs: {}, combo: 0, comboMax: 0, duree: 0, bpm: 96, phase: 0, cfg, etat: 'jeu', parts: [], mots: [], cercles: [], noir: 0, rouge: 0, pale: 0, drain: cfg.drain || 0, aide: !cfg.expert, vit: cfg.expert ? 1.3 : 1, bpmVoulu: cfg.bpm || 88, enCours: null });
+      Object.assign(this, { vie: cfg.vie, vieMax: 100, limite: cfg.limite, reste: cfg.limite, expert: cfg.expert, notes: [], erreurs: {}, combo: 0, comboMax: 0, duree: 0, bpm: 96, phase: 0, cfg, etat: 'jeu', parts: [], mots: [], cercles: [], noir: 0, rouge: 0, pale: 0, drain: cfg.drain || 0, aide: !cfg.expert, vit: cfg.expert ? 1.3 : 1, bpmVoulu: cfg.bpm || 88, manuel: false });
       this.hud.montrer(true); Son.reveiller(); Son.ambiance(true); this.changer(cfg.debut(this), true);
     }
     changer(sc, direct) {
@@ -65,6 +66,7 @@
       this.hud.combo(this.combo);
     }
     /* une étape est finie : son tampon apparaît */
+    battre(force) { this.phase = 0; Son.coeur(force || 0.8, 0.3); this.hud.battement(); }
     etape(i) { Son.tampon(); this.secousse = Math.max(this.secousse, 0.35); this.hud.etape(i); }
     dire(t) { this.hud.dire(this.aide ? t : ''); }
     soigner(n) { this.vie = Math.min(this.vieMax, this.vie + n); }
@@ -83,8 +85,8 @@
       const q = this.secousse * this.secousse * 13; this._sx = q * D.vague(this.t * 47, 1); this._sy = q * D.vague(this.t * 43, 4);
       for (const l of [this.parts, this.mots, this.cercles]) for (let i = l.length - 1; i >= 0; i--) { const p = l[i]; p.t += dt; if (p.vx != null) { p.x += p.vx * dt; p.y += p.vy * dt; if (!p.doux) { p.vx *= 1 - dt * 3; p.vy *= 1 - dt * 3; } } if (p.t > (p.d || 0.75)) l.splice(i, 1); }
       if (this.etat === 'jeu') {
-        this.duree += dt; this.reste = Math.max(0, this.reste - dt);
-        const danger = 1 - D.borne(this.vie / 70, 0, 1); this.bpm = D.mix(this.bpm, (this.bpmVoulu || 88) + danger * 62, dt * 0.8); this.phase += dt * this.bpm / 60; this.pale = D.mix(this.pale, D.borne((55 - this.vie) / 55, 0, 1), dt * 1.5);
+        [this.ptr.x, this.ptr.y] = this.versMonde(this.ptr.sx, this.ptr.sy); this.duree += dt; this.reste = Math.max(0, this.reste - dt);
+        const danger = 1 - D.borne(this.vie / 70, 0, 1); if (!this.manuel) { this.bpm = D.mix(this.bpm, (this.bpmVoulu || 88) + danger * 62, dt * 0.8); this.phase += dt * this.bpm / 60; } this.pale = D.mix(this.pale, D.borne((55 - this.vie) / 55, 0, 1), dt * 1.5);
         if (this.phase >= 1) { this.phase -= 1; Son.coeur(0.35 + danger * 0.65, danger); this.hud.battement(); if (s && !this.passage && s.battement) s.battement(); }
         Son.tendre(danger); Son.rythme();
         if (!this.passage) { this.vie -= this.drain * this.vit * dt; if (s && s.maj) s.maj(dt); }
@@ -100,12 +102,12 @@
       else {
         /* pixels écran → monde, rangé par colonnes pour WebGL */
         const k = 1 / (v.k * g), ox = v.X - (this.w / 2 + this.sx0) / v.k, oy = v.Y - (this.h / 2 + this.sy0) / v.k;
-        const inv = v.r ? [0, -k, 0, k, 0, 0, oy, v.H - ox, 1] : [k, 0, 0, 0, k, 0, ox, oy, 1];
-        const base = { uInv: inv, uTaille: [v.W, v.H], uCentre: [v.W / 2, v.H / 2], uLampe: [250, -300], uMain: [this.ptr.x, this.ptr.y], uT: this.t % 1000, uSouffle: 0, uPale: this.pale || 0, uCyan: 0, uCyanX: 0.62, uNoir: this.noir, uRouge: this.rouge * 0.5, uH: this.fond.height, uVacille: 0.012 * D.vague(this.t * 3, 2) };
+        const mx = s.dx || 0, my = s.dy || 0, inv = v.r ? [0, -k, 0, k, 0, 0, oy - mx, v.H - ox - my, 1] : [k, 0, 0, 0, k, 0, ox - mx, oy - my, 1];
+        const base = { uInv: inv, uTaille: [v.W, v.H], uCentre: [v.W / 2, v.H / 2], uLampe: [250, -300], uMain: [this.ptr.x, this.ptr.y], uT: this.t % 1000, uSouffle: 0, uPale: this.pale || 0, uCyan: 0, uCyanX: 0.62, uDent: 0, uDentC: [750, 500], uNoir: this.noir, uRouge: this.rouge * 0.5, uH: this.fond.height, uVacille: 0.012 * D.vague(this.t * 3, 2) };
         this.rendu.peindre('peau', { uPhoto: { cle: 'photo', src: s.photo }, uPlaie: { cle: 'plaie', src: s.plaie || KZ.vide }, uSang: { cle: 'sang', src: s.sang ? s.sang.c : KZ.vide, frais: s.sang && s.sang.sale } }, Object.assign(base, s.peau ? s.peau() : null)); if (s.sang) s.sang.sale = false;
       }
       x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, this.toile.width, this.toile.height); x.save(); x.scale(this.d, this.d);
-      if (s.dessine && !s.peindre) { x.save(); x.translate(this.w / 2 + this.sx0, this.h / 2 + this.sy0); x.scale(v.k, v.k); x.translate(-v.X, -v.Y); if (v.r) x.transform(0, 1, -1, 0, v.H, 0); s.dessine(x, this); x.restore(); }
+      if (s.dessine && !s.peindre) { x.save(); x.translate(this.w / 2 + this.sx0, this.h / 2 + this.sy0); x.scale(v.k, v.k); x.translate(-v.X, -v.Y); if (v.r) x.transform(0, 1, -1, 0, v.H, 0); x.translate(s.dx || 0, s.dy || 0); s.dessine(x, this); x.restore(); }
       if (s.ecran) s.ecran(x, this);
       this.effets(x); x.restore();
     }

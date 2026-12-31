@@ -39,6 +39,8 @@
     S.bande(x, lg, W(0.4), t0, t1); x.fillStyle = '#5d0f1f'; x.fill(); x.restore();
     if (o.reflet !== 0) { x.lineCap = 'round'; x.lineWidth = 4; x.strokeStyle = 'rgba(255,238,226,.85)'; x.beginPath(); for (let i = 0; i <= 8; i++) { const t = D.mix(t0, t1, 0.18 + i * 0.03), p = lg.a(t), w = larg(t)[1] * 0.78; if (larg(t)[1] < 9) { x.moveTo(p.x, p.y); continue; } i ? x.lineTo(p.x - p.nx * w, p.y - p.ny * w) : x.moveTo(p.x - p.nx * w, p.y - p.ny * w); } x.stroke(); }
   };
+  /* aiguille courbe : la pointe est en (px, py) et avance dans la direction an ; renvoie l'endroit où la pince la tient */
+  S.aiguille = (x, px, py, an, r) => { const cx = px + Math.cos(an - 1.57) * r, cy = py + Math.sin(an - 1.57) * r, P = []; for (let i = 0; i <= 14; i++) { const u = an + 1.57 - i / 14 * 2.7; P.push([cx + Math.cos(u) * r, cy + Math.sin(u) * r]); } D.encre(x, P, 13, E, { deb: 0.5, fin: 0, min: 0.2 }); D.encre(x, P, 6.5, '#e8edf2', { deb: 0.5, fin: 0, min: 0.1 }); return P[10]; };
   /* cercle de repère du geste (pointeur) */
   S.viseur = (x, px, py, r, c, k) => { x.lineWidth = 4; x.strokeStyle = E; x.beginPath(); x.arc(px, py, r + 3, 0, D.TAU); x.stroke(); x.strokeStyle = c || '#fff'; x.beginPath(); x.arc(px, py, r, -1.57, -1.57 + D.TAU * (k == null ? 1 : k)); x.stroke(); };
   /* jauge en arc : zone verte entre a et b, aiguille à v (0 à 1) */

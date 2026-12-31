@@ -13,15 +13,17 @@
   /* photo + plaie + sang */
   const PEAU = `precision highp float;
   uniform sampler2D uPhoto,uPlaie,uSang;uniform mat3 uInv;uniform vec2 uTaille,uCentre,uLampe,uMain;
-  uniform float uT,uSouffle,uPale,uCyan,uCyanX,uNoir,uRouge,uH,uVacille;` + BRUIT + `
+  uniform float uT,uSouffle,uPale,uCyan,uCyanX,uNoir,uRouge,uH,uVacille,uDent;uniform vec2 uDentC;` + BRUIT + `
   void main(){
     vec2 px=vec2(gl_FragCoord.x,uH-gl_FragCoord.y);vec2 w=(uInv*vec3(px,1.)).xy;
     vec2 d=(w-uCentre)/uTaille.y;w+=(w-uCentre)*-uSouffle*exp(-dot(d,d)*7.);
+    vec2 dq=(w-uDentC)/210.;float creux=exp(-dot(dq,dq))*abs(uDent);w+=(w-uDentC)*uDent*exp(-dot(dq,dq)*.8);
     vec2 uv=w/uTaille;vec3 c=texture2D(uPhoto,clamp(uv,.001,.999)).rgb;
     float lum=dot(c,vec3(.3,.59,.11));float peau=smoothstep(.02,.12,c.r-c.b);
     c=mix(c,vec3(lum)*vec3(1.,.97,1.02)*1.08,peau*uPale*.75);
     float zone=smoothstep(uCyanX-.06,uCyanX+.06,uv.x);
     c=mix(c,lum*vec3(.86,.72,1.12),peau*uCyan*zone*.85);
+    if(uDent>.001)c=mix(c,c*vec3(.8,.6,.55),step(.13,creux)*peau*(dq.y>-.1?1.:.55));
     vec2 e=vec2(2.6)/uTaille;
     vec4 pl=texture2D(uPlaie,uv);
     float bleu=pl.g+(fbm(w*.022)-.5)*.35;c=mix(c,c*vec3(.86,.6,.66),step(.3,bleu)*step(.02,pl.g));c=mix(c,c*vec3(.74,.55,.72),step(.62,bleu)*step(.02,pl.g));
@@ -140,9 +142,9 @@
     perle(x, y, k) { this.g.push({ x: x + D.hasard(-10, 10), y, vx: 0, vy: 8, r: D.hasard(6, 11), v: 0.24, vie: D.hasard(1.4, 3.4) * k, libre: 0 }); }
     maj(dt) {
       for (let i = this.g.length - 1; i >= 0; i--) {
-        const p = this.g[i]; p.vie -= dt; if (p.vie <= 0 || p.r < 1.5) { this.g.splice(i, 1); continue; }
+        const p = this.g[i]; p.vie -= dt; if (p.vie <= 0) { if (!(p.libre > 0)) { this.tache(p.x, p.y, p.r * 1.25, 0.6); this.tache(p.x, p.y + 2, p.r * 0.9, 0.3); } this.g.splice(i, 1); continue; }
         if (p.libre > 0) { p.libre -= dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.libre <= 0) { p.vx *= 0.06; p.vy = 0; this.tache(p.x, p.y, p.r, 0.55); } continue; }
-        const f = 26 + p.r * 4.2; p.vx = D.mix(p.vx, this.pente[0] * f + Math.sin(p.y * 0.045 + p.r) * 11, dt * 4); p.vy = D.mix(p.vy, this.pente[1] * f, dt * 3); p.x += p.vx * dt; p.y += p.vy * dt; p.r -= dt * 1.7; this.tache(p.x, p.y, p.r, p.v * Math.min(1, dt * 26));
+        const f = 26 + p.r * 4.2; p.vx = D.mix(p.vx, this.pente[0] * f + Math.sin(p.y * 0.045 + p.r) * 11, dt * 4); p.vy = D.mix(p.vy, this.pente[1] * f, dt * 3); p.x += p.vx * dt; p.y += p.vy * dt; p.age = (p.age || 0) + dt; this.tache(p.x, p.y, p.r * (p.age < 0.12 ? 1.2 : 0.55 + 0.25 * Math.exp(-p.age * 2.5)), p.v * Math.min(1, dt * 30));
       }
       if (this.g.length > 160) this.g.splice(0, this.g.length - 160);
     }
