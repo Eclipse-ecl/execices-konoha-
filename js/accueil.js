@@ -29,7 +29,11 @@
   for (const g of KZ.Groupes) { const b = $(`<button class="plaque" type="button" role="tab" data-g="${g.id}" aria-label="${g.nom}"><i aria-hidden="true">${g.k}</i><span><b>${g.nom}</b><span></span></span></button>`); b.onclick = () => montrer(g.id); plaques.append(b); }
   plaques.onkeydown = (e) => { const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!s) return; const i = KZ.Groupes.findIndex((g) => g.id === actif), n = (i + s + KZ.Groupes.length) % KZ.Groupes.length; montrer(KZ.Groupes[n].id); plaques.children[n].focus(); };
   q('.hasard').onclick = (e) => { e.preventDefault(); const a = KZ.Catalogue.filter((f) => !fait(f)), f = D.choix(a.length ? a : KZ.Catalogue); location.href = 'exercice.html?e=' + f.id; };
-  const charger = () => KZ.Scores.records().then((r) => { rec = r || {}; compter(); montrer(actif); }).catch(() => { compter(); montrer(actif); });
+  const charger = async () => {
+    try { rec = (await KZ.Scores.records()) || {}; } catch (e) { /* hors ligne */ } compter(); montrer(actif);
+    /* la base a parfois plus d'une seconde de retard, surtout sur un nouvel appareil : on complète quand elle répond */
+    await KZ.Scores.aJour(); const r = await KZ.Scores.records(); if (JSON.stringify(r) !== JSON.stringify(rec)) { rec = r; compter(); montrer(actif); }
+  };
   compter(); charger(); KZ.entree(charger);
   /* le joueur : entrer son nom, le corriger, ou laisser la place à quelqu'un d'autre */
   const demander = (corriger) => { const f = KZ.fenetre(KZ.identite({ corriger, fini: () => { f(); charger(); }, annuler: () => f() })); };

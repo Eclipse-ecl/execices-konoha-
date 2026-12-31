@@ -117,6 +117,31 @@ begin
   end if;
 end $$;
 
+-- ---------- un nom = une seule personne, quel que soit l'appareil ----------
+-- Majuscules, accents, espaces et ordre ne comptent pas : « Éloïse D'Aramé » = « darame eloise ».
+create or replace function public.exo_cle_nom(p_prenom text, p_nom text)
+returns text language sql immutable set search_path = '' as $$
+  select least(m.a, m.b) || ' ' || greatest(m.a, m.b)
+  from (select regexp_replace(normalize(lower(p_prenom), NFD), '[\u0300-\u036f'' -]', '', 'g') collate "C" as a,
+               regexp_replace(normalize(lower(p_nom), NFD), '[\u0300-\u036f'' -]', '', 'g') collate "C" as b) m;
+$$;
+
+-- les fiches déjà en double sont réunies sur la plus ancienne : tentatives et appareils la rejoignent
+do $$
+declare d record;
+begin
+  for d in select s.id, min(s.id) over (partition by public.exo_cle_nom(s.prenom, s.nom)) as garde
+           from public.exo_soignants s where not (s.prenom = 'Joueur' and s.nom = 'Sans nom') loop
+    if d.id <> d.garde then
+      update public.exo_parties set soignant = d.garde where soignant = d.id;
+      update public.exo_appareils set soignant = d.garde where soignant = d.id;
+      delete from public.exo_soignants where id = d.id;
+    end if;
+  end loop;
+end $$;
+create unique index if not exists exo_soignants_nom_idx on public.exo_soignants (public.exo_cle_nom(prenom, nom))
+  where not (prenom = 'Joueur' and nom = 'Sans nom');
+
 -- ---------- gérance : le code (chiffré), les accès ouverts, les essais ratés ----------
 create table if not exists public.exo_gerance (
   seul       boolean primary key default true check (seul),
@@ -175,10 +200,13 @@ returns integer language sql immutable set search_path = '' as $$
 $$;
 
 -- ---------- donner son prénom et son nom (ou les corriger) ----------
+-- Un nouvel appareil qui entre un nom déjà connu rejoint la fiche de cette personne.
 create or replace function public.exo_inscrire(p_cle uuid, p_prenom text, p_nom text)
 returns bigint language plpgsql security definer set search_path = '' as $$
 declare
   moi bigint;
+  autre bigint;
+  avant public.exo_soignants;
   pre text := public.exo_propre(p_prenom);
   fam text := public.exo_propre(p_nom);
 begin
@@ -186,17 +214,40 @@ begin
   if pre !~ '^[[:alpha:]][[:alpha:]'' -]{1,23}$' or fam !~ '^[[:alpha:]][[:alpha:]'' -]{1,23}$' then
     raise exception 'Prénom ou nom refusé' using errcode = '22023';
   end if;
+  perform pg_advisory_xact_lock(74207);
   moi := public.exo_soignant(p_cle);
+  select s.id into autre from public.exo_soignants s
+  where public.exo_cle_nom(s.prenom, s.nom) = public.exo_cle_nom(pre, fam) and not (s.prenom = 'Joueur' and s.nom = 'Sans nom') and s.id is distinct from moi;
+
+  -- appareil déjà inscrit : il corrige son nom
   if moi is not null then
-    update public.exo_soignants set prenom = pre, nom = fam where id = moi and (prenom, nom) is distinct from (pre, fam);
-    return moi;
+    select * into avant from public.exo_soignants where id = moi;
+    if public.exo_cle_nom(avant.prenom, avant.nom) <> public.exo_cle_nom(pre, fam) and exists (
+      select 1 from public.exo_appareils a join public.exo_appareils b on b.soignant = a.soignant and b.ajoute_le < a.ajoute_le
+      where a.empreinte = public.exo_empreinte(p_cle)) then
+      raise exception 'Ce nom sert aussi sur un autre appareil. Seule la gérance peut le corriger.' using errcode = 'EX003';
+    end if;
+    if autre is null then
+      update public.exo_soignants set prenom = pre, nom = fam where id = moi and (prenom, nom) is distinct from (pre, fam);
+      return moi;
+    end if;
+    -- le nouveau nom existe déjà : on le rejoint seulement si la fiche actuelle est vide ou n'a jamais eu de nom
+    if not (avant.prenom = 'Joueur' and avant.nom = 'Sans nom') and exists (select 1 from public.exo_parties where soignant = moi) then
+      raise exception 'Quelqu''un porte déjà ce nom. Pour jouer à ce nom, choisis « Changer de joueur ».' using errcode = 'EX003';
+    end if;
+    update public.exo_parties set soignant = autre where soignant = moi;
+    update public.exo_appareils set soignant = autre where soignant = moi;
+    delete from public.exo_soignants where id = moi;
+    return autre;
   end if;
-  if (select count(*) from public.exo_soignants where cree_le > now() - interval '1 day') >= 300 then
-    raise exception 'Trop de nouveaux joueurs aujourd''hui' using errcode = '54000';
+
+  -- nouvel appareil
+  if (select count(*) from public.exo_appareils where ajoute_le > now() - interval '1 day') >= 300 then
+    raise exception 'Trop de nouveaux appareils aujourd''hui' using errcode = '54000';
   end if;
-  insert into public.exo_soignants (prenom, nom) values (pre, fam) returning id into moi;
-  insert into public.exo_appareils (empreinte, soignant) values (public.exo_empreinte(p_cle), moi);
-  return moi;
+  if autre is null then insert into public.exo_soignants (prenom, nom) values (pre, fam) returning id into autre; end if;
+  insert into public.exo_appareils (empreinte, soignant) values (public.exo_empreinte(p_cle), autre);
+  return autre;
 end $$;
 
 -- ---------- enregistrer une partie ----------
@@ -386,10 +437,13 @@ create or replace function public.exo_gerance_renommer(p_passe uuid, p_id bigint
 returns void language plpgsql security definer set search_path = '' as $$
 begin
   perform public.exo_gerance_verifier(p_passe);
+  if exists (select 1 from public.exo_soignants where id <> p_id and public.exo_cle_nom(prenom, nom) = public.exo_cle_nom(public.exo_propre(p_prenom), public.exo_propre(p_nom))) then
+    raise exception 'Une autre fiche porte déjà ce nom. Utilise Réunir.' using errcode = 'EX003';
+  end if;
   update public.exo_soignants set prenom = public.exo_propre(p_prenom), nom = public.exo_propre(p_nom) where id = p_id;
 end $$;
 
--- une personne inscrite deux fois (PC et téléphone) : tout passe sur la fiche gardée
+-- une personne inscrite sous deux orthographes : tout passe sur la fiche gardée
 create or replace function public.exo_gerance_reunir(p_passe uuid, p_garde bigint, p_retire bigint)
 returns void language plpgsql security definer set search_path = '' as $$
 begin

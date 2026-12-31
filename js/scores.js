@@ -26,7 +26,7 @@
   };
 
   /* ---------- les joueurs de ce navigateur : { actif, liste: [{ cle, prenom, nom, inscrit }] } ----------
-     la clé, tirée au hasard, remplace un compte et un mot de passe */
+     la clé, tirée au hasard, désigne l'appareil ; le prénom et le nom désignent la personne */
   let J = lireLocal(JOUEURS); if (!J || !Array.isArray(J.liste)) J = { actif: null, liste: [] };
   const moi = () => J.liste.find((j) => j.cle === J.actif) || null, garderJ = () => ecrireLocal(JOUEURS, J);
   const NOM = /^\p{L}[\p{L}' -]{1,23}$/u, propre = (t) => String(t || '').replace(/[\u2019\u02bc`]/g, "'").replace(/\s+/g, ' ').trim(), plat = (t) => propre(t).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -46,7 +46,8 @@
   const SEUILS = [[920, 'S'], [800, 'A'], [650, 'B'], [480, 'C'], [0, 'D']], PAS = 12, MAX = 20;
   const rang = (score) => SEUILS.find((s) => score >= s[0])[1], points = (r) => 'DCBAS'.indexOf(r) + 1;
 
-  const inscrireEnLigne = async (m) => { await appel('exo_inscrire', { p_cle: m.cle, p_prenom: m.prenom, p_nom: m.nom }); m.inscrit = true; garderJ(); };
+  /* un nom déjà connu de la base rejoint la fiche de cette personne : ses résultats suivent d'un appareil à l'autre */
+  const inscrireEnLigne = async (m) => { try { await appel('exo_inscrire', { p_cle: m.cle, p_prenom: m.prenom, p_nom: m.nom }); } catch (e) { if (e.code !== 'EX003') throw e; } m.inscrit = true; garderJ(); };
   /* envoie ce qui attend, dans l'ordre ; une partie refusée par la base est oubliée, une panne la garde pour plus tard */
   let envoi = null;
   const envoyer = () => {
@@ -91,7 +92,11 @@
     async inscrire(prenom, nom, corriger) {
       const p = propre(prenom), n = propre(nom); if (!NOM.test(p)) return 'Le prénom doit avoir 2 à 24 lettres.'; if (!NOM.test(n)) return 'Le nom doit avoir 2 à 24 lettres.';
       const connu = J.liste.find((j) => plat(j.prenom) === plat(p) && plat(j.nom) === plat(n)); let m = moi();
-      if (corriger && m) { Object.assign(m, { prenom: p, nom: n, inscrit: false, retire: false }); garderJ(); synchro = null; }
+      if (corriger && m) {
+        /* déjà connu de la base : c'est elle qui accepte ou refuse le nouveau nom */
+        if (actif && m.inscrit) try { await appel('exo_inscrire', { p_cle: m.cle, p_prenom: p, p_nom: n }); } catch (e) { return e.reseau ? 'Pas de connexion. Réessaie dans un moment.' : e.message; }
+        Object.assign(m, { prenom: p, nom: n, retire: false }); garderJ(); synchro = null;
+      }
       else if (connu) { connu.retire = false; m = connu; changerDe(connu.cle); }
       else {
         /* le premier inscrit reprend la clé et les parties déjà faites sur ce navigateur */
@@ -112,6 +117,8 @@
       return { rang: r, record: d.records[k] || null, nouveau };
     },
     async record(mission, mode) { await synchroniser(); return lire().records[cle(mission, mode)] || null; },
+    /* se termine quand la base a vraiment répondu : un nouvel appareil reçoit alors les résultats des autres */
+    async aJour() { await synchroniser(); await synchro; },
     async records() { await synchroniser(); return Object.assign({}, lire().records); },
     async expertDebloque(mission) { await synchroniser(); const r = lire().records[cle(mission, 'normal')]; return !!r && (r.rang === 'A' || r.rang === 'S'); },
 

@@ -22,7 +22,7 @@ Sans réseau, le jeu marche normalement : les parties attendent dans le navigate
 
 ## Prénom et nom
 
-À l'ouverture du site, chaque personne entre une seule fois le prénom et le nom de son personnage. Ils sont visibles par tout le monde dans le classement. Il n'y a pas de mot de passe : le navigateur garde une clé secrète. Quelqu'un qui joue sur deux appareils apparaît donc deux fois, et la gérance peut réunir ses deux inscriptions.
+À l'ouverture du site, chaque personne entre une seule fois le prénom et le nom de son personnage. Ils sont visibles par tout le monde dans le classement. Le nom désigne la personne : en entrant le même sur un PC, une tablette et un téléphone, on retrouve partout les mêmes résultats, et une seule ligne dans le classement. Majuscules et accents ne comptent pas. Il n'y a pas de mot de passe, donc quelqu'un qui entre le nom d'un autre joue à sa place ; la gérance peut supprimer ces tentatives. Si une personne a été inscrite sous deux orthographes, la gérance peut réunir ses fiches.
 
 ## Classement et gérance
 
