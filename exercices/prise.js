@@ -7,20 +7,20 @@
       this.J = J; S.doigt(); this.photo = KZ.Images.coude; this.tourne = true; this.zone = [1080, 640]; this.focus = { x: 760, y: 485 }; this.decale = 40; this.sang = new KZ.Sang(1500, 1000); this.rem = new S.Remous(J.aide ? 6.5 : 4, 30); this.dx = this.dy = 0; const h = D.melange([420, 490, 555]), b = () => D.hasard(-16, 16);
       const l = (y) => new S.Ligne([[560, y + b()], [700, y + b()], [860, y + b() - 6], [1010, y + b() - 10], [1180, y + b() * 2]]); this.voies = [['veine', l(h[0])], ['artere', l(h[1])], ['tendon', l(h[2])]]; this.outils = new S.Outils(J, OUTILS, 0); this.garrot = null; this.tache = null; this.phase = 'cherche'; this.onde = 0; this.prof = [D.hasard(0.36, 0.41), D.hasard(0.53, 0.56)]; this.plein = 0; this.but = D.hasard(0.62, 0.78); this.appui = 0;
     }
-    entre() { this.J.dire('Le garrot d’abord'); }
-    outil(n) { const t = { doigt: 'Cherche la veine : elle rebondit', garrot: this.garrot ? 'Touche le garrot pour l’ôter' : 'Pose-le au-dessus du coude', desinfectant: 'Frotte à l’endroit choisi', seringue: 'Maintiens et règle l’angle', compresse2: 'Appuie sur le point de ponction' }; this.J.dire(t[n]); }
+    entre() { this.J.dire('Le garrot d\'abord'); }
+    outil(n) { const t = { doigt: 'Cherche la veine : elle rebondit', garrot: this.garrot ? 'Touche le garrot pour l\'ôter' : 'Pose-le au-dessus du coude', desinfectant: 'Frotte à l\'endroit choisi', seringue: 'Maintiens et règle l\'angle', compresse2: 'Appuie sur le point de ponction' }; this.J.dire(t[n]); }
     dv(p) { return this.voies.map(([n, l]) => { const q = l.proche(p.x, p.y); return [n, D.dist(p.x, p.y, q.x, q.y)]; }); }
     rate(p, c, n) { this.J.note('rate', p.x, p.y, c); this.J.blesser(n); }
     bas(p) {
       const J = this.J, o = this.outils; if (o.touche_(p)) { J.ptr.bas = false; return; } const n = o.nom;
-      if (this.phase === 'plein' || this.phase === 'finir') { if (this.garrot && Math.abs(p.x - this.garrot) < 60 && n !== 'compresse2') { this.garrot = null; Son.tissu(1.2); J.note('parfait', p.x, p.y, null, 1.5); J.dire('Compresse, puis retire l’aiguille'); return; } if (n === 'compresse2' && D.dist(p.x, p.y, ...this.site) < 80) { if (this.garrot) { this.rate(p, 'garrot', 12); for (let i = 0; i < 6; i++) this.sang.jaillir(...this.site, 1); this.garrot = null; } this.phase = 'finir'; this.appuie = true; Son.gaze(1.2); } return; }
+      if (this.phase === 'plein' || this.phase === 'finir') { if (this.garrot && Math.abs(p.x - this.garrot) < 60 && n !== 'compresse2') { this.garrot = null; Son.tissu(1.2); J.note('parfait', p.x, p.y, null, 1.5); J.dire('Compresse, puis retire l\'aiguille'); return; } if (n === 'compresse2' && D.dist(p.x, p.y, ...this.site) < 80) { if (this.garrot) { this.rate(p, 'garrot', 12); for (let i = 0; i < 6; i++) this.sang.jaillir(...this.site, 1); this.garrot = null; } this.phase = 'finir'; this.appuie = true; Son.gaze(1.2); } return; }
       if (n === 'garrot') { if (this.garrot) { this.garrot = null; Son.tissu(1); return; } if (p.y < 220 || p.y > 760) return; if (p.x < 640 && p.x > 380) { this.garrot = p.x; J.note(p.x > 440 && p.x < 610 ? 'parfait' : 'bien', p.x, p.y); Son.tissu(1.2); } else this.rate(p, p.x > 800 ? 'dessous' : 'joint', 6); return; }
       if (n === 'doigt') { if (this.tache && this.tache.k >= 1 && D.dist(p.x, p.y, this.tache.x, this.tache.y) < 70) { this.rate(p, 'touche', 5); this.tache = null; } return; }
       if (n === 'desinfectant') { this.tache = { x: p.x, y: p.y, k: 0, a: 0 }; this.lx = p.x; this.ly = p.y; Son.gaze(1); return; }
       if (n === 'seringue') {
         if (this.phase === 'angle') { this.phase = 'entre'; return; } const t = this.tache; if (!t || t.k < 1 || D.dist(p.x, p.y, t.x, t.y) > 62) return this.rate(p, 'sale', 10); if (!this.garrot) return this.rate(p, 'vide', 7); const d = this.dv(p), m = d.reduce((a, b) => b[1] < a[1] ? b : a);
         if (d[0][1] > 26) { if (m[0] === 'artere' && m[1] < 26) { this.rate(p, 'artere', 22); for (let i = 0; i < 12; i++) this.sang.jaillir(p.x, p.y, 1); Son.sang(1); } else this.rate(p, m[0] === 'tendon' && m[1] < 26 ? 'tendon' : 'acote', 9); return; }
-        J.note(d[0][1] < 13 ? 'parfait' : 'bien', p.x, p.y, null, 1.5); this.site = [p.x, p.y]; this.phase = 'regle'; this.ang = this.a0 = D.hasard(0.85, 1.1); this.y0 = p.sy; this.x0 = p.sx; this.p = 0; J.dire('Couche l’aiguille, puis lâche');
+        J.note(d[0][1] < 13 ? 'parfait' : 'bien', p.x, p.y, null, 1.5); this.site = [p.x, p.y]; this.phase = 'regle'; this.ang = this.a0 = D.hasard(0.85, 1.1); this.y0 = p.sy; this.x0 = p.sx; this.p = 0; J.dire('Couche l\'aiguille, puis lâche');
       }
       if (n === 'compresse2' && this.phase === 'cherche') Son.gaze(1);
     }
@@ -57,6 +57,6 @@
   }
   KZ.exercice({
     vie: 84, limite: 75, bpm: 92, debut: (J) => new Scene(J),
-    erreurs: { sale: ['消', 'Piqué sans avoir désinfecté cet endroit.'], artere: ['動', 'C’était l’artère : elle bat sous le doigt.'], tendon: ['腱', 'C’était un tendon : dur, sans rebond.'], acote: ['外', 'Piqué à côté de la veine.'], vide: ['縛', 'Sans garrot, la veine est vide.'], joint: ['節', 'Garrot posé sur le coude.'], dessous: ['上', 'Garrot posé sous le point de ponction.'], raide: ['角', 'Aiguille trop droite : elle traverse la veine.'], plat: ['角', 'Aiguille trop couchée : elle glisse sous la peau.'], traverse: ['貫', 'Veine traversée : un hématome se forme.'], touche: ['菌', 'Touché la zone désinfectée avec le doigt.'], garrot: ['解', 'Aiguille retirée avant d’ôter le garrot.'], trop: ['溢', 'Trop de sang prélevé.'], peu: ['少', 'Tube pas assez rempli.'], lache: ['押', 'Compresse relâchée trop tôt.'] },
+    erreurs: { sale: ['消', 'Piqué sans avoir désinfecté cet endroit.'], artere: ['動', 'C\'était l\'artère : elle bat sous le doigt.'], tendon: ['腱', 'C\'était un tendon : dur, sans rebond.'], acote: ['外', 'Piqué à côté de la veine.'], vide: ['縛', 'Sans garrot, la veine est vide.'], joint: ['節', 'Garrot posé sur le coude.'], dessous: ['上', 'Garrot posé sous le point de ponction.'], raide: ['角', 'Aiguille trop droite : elle traverse la veine.'], plat: ['角', 'Aiguille trop couchée : elle glisse sous la peau.'], traverse: ['貫', 'Veine traversée : un hématome se forme.'], touche: ['菌', 'Touché la zone désinfectée avec le doigt.'], garrot: ['解', 'Aiguille retirée avant d\'ôter le garrot.'], trop: ['溢', 'Trop de sang prélevé.'], peu: ['少', 'Tube pas assez rempli.'], lache: ['押', 'Compresse relâchée trop tôt.'] },
   });
 })();

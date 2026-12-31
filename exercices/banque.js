@@ -12,7 +12,7 @@
       this.J = J; this.photo = KZ.Images.champ; this.tourne = true; this.focus = { x: 750, y: 470 }; this.zone = [1500, 690]; this.indice = 224; const n = J.portrait ? 6 : 7; let rec, dons, g = 0; do { rec = Array.from({ length: n }, () => D.choix(['O−', 'O+', 'A−', 'A+', 'A+', 'B−', 'B+', 'AB−', 'AB+'])); dons = rec.map((r) => { const c = G.filter((d) => va(d, r)); return Math.random() < 0.35 ? r : D.choix(c); }); g++; } while (g < 300 && (!dons.includes('O−') || new Set(rec).size < 5 || dons.filter((d) => d === 'O−').length > 2 || dons.filter((d, i) => d === rec[i]).length > 4)); if (J.aide) dons.push(D.choix(['A+', 'B+', 'AB+', 'AB−']));
       const arr = J.aide ? 1 : 2; this.p = rec.map((r, i) => ({ r, i, v: D.hasard(0.62, 1), d: D.hasard(0.013, 0.021), x: LITS[i][0], y: LITS[i][1], etat: i >= n - arr ? 'route' : 'attend', arr: D.hasard(9, 17), t: 0, a: D.hasard(-0.03, 0.03) })); this.dons = D.melange(dons).map((d) => ({ d })); this.fini = 0;
     }
-    entre() { this.J.dire('Une poche par blessé, garde l’O−'); }
+    entre() { this.J.dire('Une poche par blessé, garde l\'O−'); }
     /* étagère à poches, à droite ou en bas */
     lieu(j) { const J = this.J, n = this.dons.length; if (J.portrait) { const c = Math.ceil(n / 2), w = Math.min(84, (J.w - 20) / c); return [J.w / 2 + (j % c - (c - 1) / 2) * w, J.h - 172 + Math.floor(j / c) * 78, 70]; } const l = Math.ceil(n / 2), h = Math.min(132, (J.h - 150) / l); return [J.w - 128 + (j % 2) * 78, 128 + h * 0.4 + Math.floor(j / 2) * h, h * 0.86]; }
     bas(p) { this.dons.forEach((o, j) => { if (o.pris) return; const [X, Y, h] = this.lieu(j); if (Math.abs(p.sx - X) < 38 && Math.abs(p.sy - Y) < h / 2 + 4) this.k = o; }); if (this.k) Son.tissu(0.7); }
@@ -36,6 +36,6 @@
   }
   KZ.exercice({
     vie: 86, limite: 60, bpm: 98, debut: (J) => new Scene(J),
-    erreurs: { incompat: ['拒', 'Groupe incompatible : l’organisme rejette le sang.'], rhesus: ['−', 'Un receveur négatif ne reçoit que du négatif.'], gaspille: ['惜', 'O− donné à quelqu’un qui pouvait recevoir autre chose.'], mal: ['配', 'Cette poche était la seule possible pour un autre blessé.'], penurie: ['空', 'Plus aucune poche compatible pour ce blessé.'], tard: ['遅', 'Blessé transfusé trop tard.'] },
+    erreurs: { incompat: ['拒', 'Groupe incompatible : l\'organisme rejette le sang.'], rhesus: ['−', 'Un receveur négatif ne reçoit que du négatif.'], gaspille: ['惜', 'O− donné à quelqu\'un qui pouvait recevoir autre chose.'], mal: ['配', 'Cette poche était la seule possible pour un autre blessé.'], penurie: ['空', 'Plus aucune poche compatible pour ce blessé.'], tard: ['遅', 'Blessé transfusé trop tard.'] },
   });
 })();

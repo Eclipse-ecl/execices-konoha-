@@ -55,6 +55,6 @@
   }
   KZ.exercice({
     vie: 86, limite: 80, bpm: 78, debut: (J) => new Scene(J),
-    erreurs: { ancienne: ['旧', 'Ancienne lésion déjà guérie : sans danger.'], type: ['違', 'Bonne zone, mauvais type de lésion.'], rien: ['無', 'Rien d’anormal à cet endroit.'], epuise: ['尽', 'Sphère épuisée : relâche entre deux zones.'] },
+    erreurs: { ancienne: ['旧', 'Ancienne lésion déjà guérie : sans danger.'], type: ['違', 'Bonne zone, mauvais type de lésion.'], rien: ['無', 'Rien d\'anormal à cet endroit.'], epuise: ['尽', 'Sphère épuisée : relâche entre deux zones.'] },
   });
 })();

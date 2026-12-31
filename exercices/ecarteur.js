@@ -45,6 +45,6 @@
   }
   KZ.exercice({
     vie: 85, limite: 60, etapes: ['一'], drain: 0.8, debut: (J) => new Scene(J),
-    erreurs: { biais: ['直', 'Écarteur de travers : tire perpendiculairement à la plaie.'], dechire: ['裂', 'Tiré trop vite ou trop fort : la berge s’est déchirée.'], proches: ['中', 'Les deux écarteurs d’un côté sont trop proches.'], bout: ['端', 'Mal placé : ni au bout de la plaie, ni trois du même côté.'] },
+    erreurs: { biais: ['直', 'Écarteur de travers : tire perpendiculairement à la plaie.'], dechire: ['裂', 'Tiré trop vite ou trop fort : la berge s\'est déchirée.'], proches: ['中', 'Les deux écarteurs d\'un côté sont trop proches.'], bout: ['端', 'Mal placé : ni au bout de la plaie, ni trois du même côté.'] },
   });
 })();

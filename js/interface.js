@@ -90,6 +90,6 @@
     try {
       const im = fiche.images.concat('branche'); await Promise.all(im.map((n) => script('images/' + n + '.js'))); await script('exercices/' + id + '.js'); await KZ.chargerImages();
       jeu = KZ.jeu = new KZ.Moteur(scene, hud); jeu.aide = true; jeu.vit = 1; jeu.scene = def.debut(jeu); jeu.voile = 0; jeu.cadrer(); await depart();
-    } catch (e) { console.error(e); panneau($('<section class="panneau"><h1>L’exercice ne s’ouvre pas</h1><p>Recharge la page. Si ça continue, ouvre le site avec Chrome, Edge ou Firefox à jour.</p><div class="boutons"><a class="bouton" href="index.html">Tous les exercices</a></div></section>')); }
+    } catch (e) { console.error(e); panneau($('<section class="panneau"><h1>L\'exercice ne s\'ouvre pas</h1><p>Recharge la page. Si ça continue, ouvre le site avec Chrome, Edge ou Firefox à jour.</p><div class="boutons"><a class="bouton" href="index.html">Tous les exercices</a></div></section>')); }
   })();
 })();

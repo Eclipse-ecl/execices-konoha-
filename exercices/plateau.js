@@ -20,7 +20,7 @@
     bas(p) {
       if (D.dist(p.x, p.y, BOL[0], BOL[1]) < BOL[2]) { this.dansBol = true; this.lx = p.x; this.ly = p.y; return; }
       let m = null, dm = 105; for (const o of this.obj) { const d = D.dist(p.x, p.y, o.x, o.y); if (d < dm) { dm = d; m = o; } } if (!m) return; this.k = m; m.tenu = true; m.ox = m.x - p.x; m.oy = m.y - p.y; this.obj.splice(this.obj.indexOf(m), 1); this.obj.push(m); Son.metal(0.3);
-      if (m.sale) { if (!this.sales) { this.sales = true; this.lave = 0; this.J.dire('Mains sales : passe-les dans l’eau'); } } else if (this.sales) { m.sale = true; m.but = m.nom === 'compresse2' ? 'seau' : 'cuve'; m.im = S.souille(m.nom, '#7d5aa6', 4); this.J.note('rate', m.x, m.y, 'mains'); this.J.blesser(8); }
+      if (m.sale) { if (!this.sales) { this.sales = true; this.lave = 0; this.J.dire('Mains sales : passe-les dans l\'eau'); } } else if (this.sales) { m.sale = true; m.but = m.nom === 'compresse2' ? 'seau' : 'cuve'; m.im = S.souille(m.nom, '#7d5aa6', 4); this.J.note('rate', m.x, m.y, 'mains'); this.J.blesser(8); }
     }
     haut(p) {
       this.dansBol = false; const o = this.k, J = this.J; this.k = null; if (!o) return; o.tenu = false; let ou = null; for (const n in LIEUX) { const l = LIEUX[n]; if (D.dist(p.x, p.y, l[0], l[1]) < l[2]) ou = n; } if (!ou) { o.cx = D.borne(o.x, 420, 1080); o.cy = D.borne(o.y, 120, 860); return; }

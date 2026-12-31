@@ -49,6 +49,6 @@
   }
   KZ.exercice({
     vie: 88, limite: 80, bpm: 110, etapes: ['一', '二', '三', '四'], debut: (J) => new Scene(J),
-    erreurs: { doux: ['薬', 'Patient stable, douleur qui dure : un sédatif naturel suffit.'], terrain: ['圧', 'Sur le terrain, en urgence vitale : points de pression.'], bloc: ['針', 'Opération lourde à l’hôpital : sédatif médicamenteux.'], deborde: ['溢', 'Broyé trop fort : la poudre déborde.'], glisse: ['外', 'Pression à côté du point.'], dose: ['量', 'Palier de dose dépassé ou incomplet.'] },
+    erreurs: { doux: ['薬', 'Patient stable, douleur qui dure : un sédatif naturel suffit.'], terrain: ['圧', 'Sur le terrain, en urgence vitale : points de pression.'], bloc: ['針', 'Opération lourde à l\'hôpital : sédatif médicamenteux.'], deborde: ['溢', 'Broyé trop fort : la poudre déborde.'], glisse: ['外', 'Pression à côté du point.'], dose: ['量', 'Palier de dose dépassé ou incomplet.'] },
   });
 })();

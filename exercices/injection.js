@@ -13,7 +13,7 @@
     pos(i) { return [760 + (i - 1) * 150, 520]; }
     bas(p) {
       const J = this.J; if (this.phase === 'flacon') { const i = [0, 1, 2].findIndex((i) => Math.abs(p.x - this.pos(i)[0]) < 72 && Math.abs(p.y - 520) < 140); if (i < 0) return; const f = this.fl[i]; if (f.k !== this.o.k) { J.note('rate', p.x, p.y, 'flacon'); J.blesser(20); return; } J.note('parfait', p.x, p.y); this.f = f; this.phase = 'aspire'; Son.metal(0.6); J.dire('Tire le piston, doucement'); return; }
-      if (p.y < 330 && Math.abs(p.x - 760) < 170 && this.phase === 'aspire') { if (this.v < 0.5) return; this.phase = 'purge'; Son.metal(0.8); J.dire('Tapote, puis chasse l’air'); return; }
+      if (p.y < 330 && Math.abs(p.x - 760) < 170 && this.phase === 'aspire') { if (this.v < 0.5) return; this.phase = 'purge'; Son.metal(0.8); J.dire('Tapote, puis chasse l\'air'); return; }
       if (this.phase === 'purge') { const b = this.bouton(); if (D.dist(p.sx, p.sy + (p.doigt ? 0 : 0), b[0], b[1]) < b[2] + 8) return this.valide(); }
       if (Math.abs(p.x - 760) < 105 && p.y > 330 && p.y < 330 + this.v * 44 - 10 && this.v > 1.2 && this.phase === 'purge') { this.choc = 1; Son.frotte(0.9); for (const q of this.bul) q.but = Math.min(1, q.but + D.hasard(0.28, 0.6)); return; }
       this.tire = true; this.py = p.y; this.v0 = this.v;
@@ -36,7 +36,7 @@
   }
   class Piqure {
     constructor(J, av) { this.J = J; this.o = av.o; this.f = av.f; this.n = av.n; this.v = this.v0 = av.v; this.photo = KZ.Images.coude; this.tourne = true; this.zone = [1000, 620]; this.focus = { x: 600, y: 485 }; this.sang = new KZ.Sang(1500, 1000); this.rem = new S.Remous(J.aide ? 7 : 4, 26); this.dx = this.dy = 0; this.site = [D.hasard(330, 460), D.hasard(440, 500)]; this.phase = 'vise'; this.zoneP = av.o.voie ? [0.66, 0.9] : [0.31, 0.55]; this.ang = D.hasard(0.5, 1.1); this.p = 0; this.debit = 0; this.res = 1; }
-    entre() { this.J.dire('Pose l’aiguille et règle l’angle'); }
+    entre() { this.J.dire('Pose l\'aiguille et règle l\'angle'); }
     bas(p) { const J = this.J; if (this.phase === 'vise') { if (p.x > 640 || p.x < 120 || p.y < 330 || p.y > 640) { J.note('rate', p.x, p.y, 'lieu'); J.blesser(6); return; } this.site = [p.x, p.y]; this.phase = 'regle'; this.a0 = this.ang; this.y0 = p.sy; } else if (this.phase === 'attend') this.phase = 'entre'; else if (this.phase === 'pret') { this.phase = 'pousse'; this.y0 = p.sy; J.dire('Pousse lentement, sans à-coup'); } }
     haut() { const J = this.J, s = this.site; if (this.phase === 'regle') { const b = this.o.voie ? 90 : 45, d = Math.abs(this.ang * 57.3 - b), n = d < 7 ? 'parfait' : d < 14 ? 'bien' : 'rate'; J.note(n, ...s, n === 'rate' ? 'angle' : null, 2); if (n === 'rate') { J.blesser(7); this.phase = 'vise'; return; } this.phase = 'attend'; J.dire('Maintiens pour entrer, lâche à la bonne couche'); } else if (this.phase === 'entre') { const [a, b] = this.zoneP; if (this.p < 0.1) { this.phase = 'attend'; return; } const c = (this.p - a) / (b - a), n = c < 0 || c > 1 ? 'rate' : c > 0.2 && c < 0.8 ? 'parfait' : 'bien'; if (c < 0) { this.phase = 'attend'; return; } J.note(n, ...s, n === 'rate' ? 'couche' : null, 2); if (n === 'rate') { J.blesser(10); this.p = 0; this.phase = 'vise'; this.sang.jaillir(...s, 0.4); return; } this.phase = 'pret'; J.dire('Glisse vers le bas pour pousser'); } else if (this.phase === 'pousse') { this.phase = 'pret'; } }
     maj(dt) {
@@ -55,6 +55,6 @@
   }
   KZ.exercice({
     vie: 86, limite: 75, bpm: 86, debut: (J) => new Dose(J),
-    erreurs: { flacon: ['違', 'Mauvais flacon : relis le kanji de l’ordonnance.'], bulle: ['泡', 'Injecté avec une bulle d’air.'], trop: ['多', 'Dose trop forte.'], peu: ['少', 'Dose trop faible.'], lieu: ['消', 'Piqué en dehors de la zone désinfectée.'], angle: ['角', '90° pour le muscle, 45° sous la peau.'], couche: ['層', 'Mauvaise couche : trop profond.'], vite: ['速', 'Injecté trop vite : le tissu se déchire.'], arret: ['止', 'Injection interrompue.'] },
+    erreurs: { flacon: ['違', 'Mauvais flacon : relis le kanji de l\'ordonnance.'], bulle: ['泡', 'Injecté avec une bulle d\'air.'], trop: ['多', 'Dose trop forte.'], peu: ['少', 'Dose trop faible.'], lieu: ['消', 'Piqué en dehors de la zone désinfectée.'], angle: ['角', '90° pour le muscle, 45° sous la peau.'], couche: ['層', 'Mauvaise couche : trop profond.'], vite: ['速', 'Injecté trop vite : le tissu se déchire.'], arret: ['止', 'Injection interrompue.'] },
   });
 })();

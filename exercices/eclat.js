@@ -10,7 +10,7 @@
     }
     entre() { this.J.dire('Choisis ton instrument'); }
     larg(t) { const b = Math.pow(Math.max(0, Math.sin(t * Math.PI)), 0.55); return [b * 92, b * 92]; }
-    outil(n) { this.J.dire(n === 'pince' ? 'Saisis l’éclat et tire dans son axe' : n === 'compresse2' ? 'Maintiens la compresse' : ''); this.k = null; }
+    outil(n) { this.J.dire(n === 'pince' ? 'Saisis l\'éclat et tire dans son axe' : n === 'compresse2' ? 'Maintiens la compresse' : ''); this.k = null; }
     lieu(e) { const l = this.lg.a(e.t), c = Math.cos(e.a), s = Math.sin(e.a); return { x: l.x + l.nx * e.v + c * e.p * COURSE, y: l.y + l.ny * e.v + s * e.p * COURSE, c, s }; }
     bas(p) {
       const J = this.J, o = this.outils; if (o.touche_(p)) { J.ptr.bas = false; return; } if (!o.nom) return J.dire('Choisis ton instrument');
@@ -39,6 +39,6 @@
   }
   KZ.exercice({
     vie: 84, limite: 75, bpm: 98, debut: (J) => new Scene(J),
-    erreurs: { axe: ['軸', 'Sorti de travers : l’éclat a coupé en ressortant.'], brusque: ['速', 'Arraché trop vite.'], scalpel: ['刀', 'Le scalpel sert seulement à inciser.'], dabord: ['止', 'Ça saigne : comprime avant de continuer.'], tarde: ['遅', 'Compresse posée trop tard.'], vide: ['見', 'Pince refermée dans la plaie, sans éclat.'], lache: ['落', 'Éclat retombé dans la plaie : dépose-le dans le plat.'] },
+    erreurs: { axe: ['軸', 'Sorti de travers : l\'éclat a coupé en ressortant.'], brusque: ['速', 'Arraché trop vite.'], scalpel: ['刀', 'Le scalpel sert seulement à inciser.'], dabord: ['止', 'Ça saigne : comprime avant de continuer.'], tarde: ['遅', 'Compresse posée trop tard.'], vide: ['見', 'Pince refermée dans la plaie, sans éclat.'], lache: ['落', 'Éclat retombé dans la plaie : dépose-le dans le plat.'] },
   });
 })();

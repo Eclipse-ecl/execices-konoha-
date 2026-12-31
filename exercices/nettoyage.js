@@ -12,7 +12,7 @@
     d(p) { const q = this.lg.proche(p.x, p.y); return D.dist(p.x, p.y, q.x, q.y); }
     bas(p) {
       const J = this.J; if (this.mode === 'secher') { J.note('rate', p.x, p.y, 'seche'); J.blesser(5); this.seche = 0; return; }
-      if (D.dist(p.x, p.y, ...PILE) < 120) { if (this.mode === 'pret') return; this.mode = 'pret'; this.crasse = 0; Son.gaze(1.2); J.dire('Essuie du centre vers l’extérieur'); return; }
+      if (D.dist(p.x, p.y, ...PILE) < 120) { if (this.mode === 'pret') return; this.mode = 'pret'; this.crasse = 0; Son.gaze(1.2); J.dire('Essuie du centre vers l\'extérieur'); return; }
       if (this.mode === 'prendre') return; if (this.mode === 'usee') { J.note('rate', p.x, p.y, 'reutilise'); J.blesser(7); for (let i = 0; i < 9; i++) this.sal.push({ x: p.x + D.hasard(-50, 50), y: p.y + D.hasard(-50, 50), r: D.hasard(4, 10), c: '#6b4526', g: i + 1 }); return; }
       this.gl = true; this.d0 = this.dm = this.d(p); this.xm = p.x; this.ym = p.y; this.long = 0; this.pris = 0; this.trait = [[p.x, p.y]]; Son.gaze(1);
     }
@@ -38,6 +38,6 @@
   }
   KZ.exercice({
     vie: 86, limite: 55, bpm: 84, debut: (J) => new Scene(J),
-    erreurs: { retour: ['戻', 'Revenu vers la plaie : la saleté y retourne.'], dehors: ['外', 'Commencé par l’extérieur : la saleté entre dans la plaie.'], reutilise: ['使', 'Compresse déjà utilisée.'], vide: ['見', 'Passage sur une zone déjà propre.'], seche: ['乾', 'Touché avant que ce soit sec.'] },
+    erreurs: { retour: ['戻', 'Revenu vers la plaie : la saleté y retourne.'], dehors: ['外', 'Commencé par l\'extérieur : la saleté entre dans la plaie.'], reutilise: ['使', 'Compresse déjà utilisée.'], vide: ['見', 'Passage sur une zone déjà propre.'], seche: ['乾', 'Touché avant que ce soit sec.'] },
   });
 })();

@@ -46,6 +46,6 @@
   }
   KZ.exercice({
     vie: 78, limite: 70, bpm: 104, etapes: ['一', '二'], debut: (J) => new Scene(J),
-    erreurs: { paroi: ['壁', 'Paroi touchée : la gorge gonfle et saigne.'], spasme: ['縮', 'La gorge s’est refermée sur la pince : reste bien au centre.'], force: ['待', 'Avancé pendant le spasme : attends qu’il passe.'], vide: ['見', 'Pince refermée dans le vide.'], lachee: ['落', 'Débris lâché : il est retombé plus bas.'] },
+    erreurs: { paroi: ['壁', 'Paroi touchée : la gorge gonfle et saigne.'], spasme: ['縮', 'La gorge s\'est refermée sur la pince : reste bien au centre.'], force: ['待', 'Avancé pendant le spasme : attends qu\'il passe.'], vide: ['見', 'Pince refermée dans le vide.'], lachee: ['落', 'Débris lâché : il est retombé plus bas.'] },
   });
 })();

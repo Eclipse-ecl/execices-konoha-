@@ -40,6 +40,6 @@
   }
   KZ.exercice({
     vie: 84, limite: 70, bpm: 92, debut: (J) => new Scene(J),
-    erreurs: { vivant: ['赤', 'Tissu vivant coupé : il était rouge et irrigué.'], sain: ['広', 'Coupé trop large, dans le tissu sain.'], reste: ['残', 'Du tissu mort est resté : l’infection peut repartir.'], scalpel: ['刀', 'Le scalpel incise, les ciseaux coupent.'], lache: ['落', 'Morceau lâché : dépose-le dans le plat.'] },
+    erreurs: { vivant: ['赤', 'Tissu vivant coupé : il était rouge et irrigué.'], sain: ['広', 'Coupé trop large, dans le tissu sain.'], reste: ['残', 'Du tissu mort est resté : l\'infection peut repartir.'], scalpel: ['刀', 'Le scalpel incise, les ciseaux coupent.'], lache: ['落', 'Morceau lâché : dépose-le dans le plat.'] },
   });
 })();

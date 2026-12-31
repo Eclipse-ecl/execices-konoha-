@@ -8,7 +8,7 @@
     constructor(J) {
       this.J = J; this.photo = KZ.Images.champ; this.tourne = true; this.focus = { x: 750, y: 470 }; this.zone = [1500, 690]; const n = J.aide ? 6 : 7; const l = D.melange(['noir', D.choix(['hemo', 'etouffe']), 'voies', 'incons', 'serieux', D.choix(['leger', 'leurre'])].concat(J.aide ? [] : [D.choix(['hemo', 'leurre', 'serieux'])])).slice(0, n); this.p = l.map((c, i) => ({ ...CAS[c](), x: LITS[i][0], y: LITS[i][1], v: D.hasard(0.7, 1), a: D.hasard(-0.03, 0.03), lu: [0, 0, 0, 0], ex: 0, g: Math.floor(Math.random() * 99) })); this.inf = [0, 1, 2]; this.phase = 'trier';
     }
-    entre() { this.J.dire('Touche un blessé pour l’examiner'); }
+    entre() { this.J.dire('Touche un blessé pour l\'examiner'); }
     cadre() { const J = this.J, p = J.portrait, w = p ? J.w - 20 : Math.min(860, J.w - 120), h = p ? 480 : Math.min(430, J.h - 150); return { X: J.w / 2, Y: p ? J.h / 2 - 6 : J.h / 2 + 24, w, h, p }; }
     vig(i) { const c = this.cadre(); return c.p ? [c.X + (i % 2 ? 1 : -1) * c.w * 0.24, c.Y - c.h / 2 + 96 + Math.floor(i / 2) * 158, 58] : [c.X + (i - 1.5) * c.w * 0.24, c.Y - c.h * 0.16, Math.min(92, c.w * 0.112)]; }
     tag(i) { const c = this.cadre(); return [c.X + (i - 1.5) * (c.p ? c.w * 0.235 : c.w * 0.2), c.Y + c.h / 2 - (c.p ? 56 : 66), c.p ? 60 : 78]; }
@@ -16,13 +16,13 @@
     bas(p) {
       const J = this.J; if (this.phase === 'deleguer') { this.k = this.inf.find((i) => { const b = this.jeton(i); return D.dist(p.sx, p.sy, b[0], b[1]) < b[2] + 10; }); if (this.k != null) Son.clic(); return; }
       if (!this.q) { const q = this.p.find((q) => !q.tag && Math.abs(p.x - q.x) < 90 && Math.abs(p.y - q.y) < 180); if (q) { this.q = q; this.o = 0; Son.tissu(1); J.dire('Maintiens sur chaque signe, puis pose une couleur'); } return; }
-      if (this.stab != null) return; for (let i = 0; i < 4; i++) { const t = this.tag(i); if (Math.abs(p.sx - t[0]) < t[2] / 2 + 6 && Math.abs(p.sy - t[1]) < t[2] / 2 + 10) return this.pose(i, t); } for (let i = 0; i < 4; i++) { const v = this.vig(i); if (D.dist(p.sx, p.sy, v[0], v[1]) < v[2] + 6) { this.vi = i; this.vy = p.sy; return; } } const c = this.cadre(); if (Math.abs(p.sx - c.X) > c.w / 2 + 10 || Math.abs(p.sy - c.Y) > c.h / 2 + 10) { this.q = null; J.dire('Touche un blessé pour l’examiner'); }
+      if (this.stab != null) return; for (let i = 0; i < 4; i++) { const t = this.tag(i); if (Math.abs(p.sx - t[0]) < t[2] / 2 + 6 && Math.abs(p.sy - t[1]) < t[2] / 2 + 10) return this.pose(i, t); } for (let i = 0; i < 4; i++) { const v = this.vig(i); if (D.dist(p.sx, p.sy, v[0], v[1]) < v[2] + 6) { this.vi = i; this.vy = p.sy; return; } } const c = this.cadre(); if (Math.abs(p.sx - c.X) > c.w / 2 + 10 || Math.abs(p.sy - c.Y) > c.h / 2 + 10) { this.q = null; J.dire('Touche un blessé pour l\'examiner'); }
     }
     pose(i, t) {
       const J = this.J, q = this.q, v = vrai(q), m = TAGS[i][2], a = J.versMonde(t[0], t[1]); if (q.resp === 'non' && !q.degage) { J.note('rate', ...a, 'voies', 2); J.blesser(10); return; } if (q.lu.filter((l) => l >= 1).length < 2 && q.resp !== 'non') { J.note('rate', ...a, 'vite'); J.blesser(5); return; }
       if (m !== v) { J.note('rate', ...a, { rouge: 'rouge', jaune: 'jaune', vert: 'vert', noir: 'noir' }[v], 2.5); J.blesser(14); return; } J.note(q.ex < (J.aide ? 9 : 6) ? 'parfait' : 'bien', ...a, null, 2.5); Son.tampon(); q.tag = i; J.soigner(4); if (m === 'jaune') { this.stab = 0; J.dire('Maintiens pour stabiliser'); } else this.ferme();
     }
-    ferme() { this.q = null; this.stab = null; const J = this.J; J.dire('Touche un blessé pour l’examiner'); if (this.p.every((q) => q.tag != null)) { this.phase = 'deleguer'; J.etape(0); J.dire('Envoie tes infirmiers dans le bon ordre'); } }
+    ferme() { this.q = null; this.stab = null; const J = this.J; J.dire('Touche un blessé pour l\'examiner'); if (this.p.every((q) => q.tag != null)) { this.phase = 'deleguer'; J.etape(0); J.dire('Envoie tes infirmiers dans le bon ordre'); } }
     haut(p) {
       const J = this.J; if (this.phase === 'deleguer' && this.k != null) { const i = this.k; this.k = null; const q = this.p.find((q) => !q.aide && Math.abs(p.x - q.x) < 100 && Math.abs(p.y - q.y) < 185); if (!q) return; const c = TAGS[q.tag][2], rouges = this.p.some((u) => !u.aide && TAGS[u.tag][2] === 'rouge'); const ok = c === 'rouge' || (!rouges && c !== 'noir'); J.note(ok ? 'parfait' : c === 'jaune' ? 'bien' : 'rate', q.x, q.y, ok || c === 'jaune' ? null : c === 'noir' ? 'condamne' : 'ordre', 1.5); if (!ok && c !== 'jaune') { J.blesser(12); return; } q.aide = true; this.inf = this.inf.filter((u) => u !== i); Son.chakra(0.4); if (!this.inf.length) { J.etape(1); this.fin = 0.01; } return; }
       this.vi = null;
@@ -51,6 +51,6 @@
   }
   KZ.exercice({
     vie: 86, limite: 110, bpm: 108, etapes: ['選', '看'], debut: (J) => { S.paume(); return new Scene(J); },
-    erreurs: { voies: ['息', 'Il ne respire pas : dégage d’abord les voies aériennes.'], vite: ['見', 'Couleur posée sans examiner.'], rouge: ['赤', 'C’était rouge : critique mais stable, ou blessure sérieuse.'], jaune: ['黄', 'C’était jaune : hémorragie massive, étouffement, ou souffle revenu.'], vert: ['緑', 'C’était vert : blessure mineure, aucun signe critique.'], noir: ['黒', 'C’était noir : aucun souffle après dégagement.'], lent: ['刻', 'Plus de 30 secondes sur un blessé.'], attente: ['逝', 'Un blessé est mort en attendant.'], ordre: ['順', 'Les rouges passent avant les verts.'], condamne: ['黒', 'Infirmier envoyé auprès d’un blessé non récupérable.'] },
+    erreurs: { voies: ['息', 'Il ne respire pas : dégage d\'abord les voies aériennes.'], vite: ['見', 'Couleur posée sans examiner.'], rouge: ['赤', 'C\'était rouge : critique mais stable, ou blessure sérieuse.'], jaune: ['黄', 'C\'était jaune : hémorragie massive, étouffement, ou souffle revenu.'], vert: ['緑', 'C\'était vert : blessure mineure, aucun signe critique.'], noir: ['黒', 'C\'était noir : aucun souffle après dégagement.'], lent: ['刻', 'Plus de 30 secondes sur un blessé.'], attente: ['逝', 'Un blessé est mort en attendant.'], ordre: ['順', 'Les rouges passent avant les verts.'], condamne: ['黒', 'Infirmier envoyé auprès d\'un blessé non récupérable.'] },
   });
 })();

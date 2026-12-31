@@ -9,7 +9,7 @@
       const a = D.hasard(-70, 70), b = D.hasard(-70, 70), c = D.hasard(-60, 60); this.lg = new S.Ligne([[300, 470 + a], [600, 470 + a * 0.3 + c], [900, 470 + b * 0.3 - c], [1190, 470 + b]]);
       this.pts = []; this.fil = Math.ceil(this.lg.l / 128) + 2; this.max = D.hasard(30, 38); this.goutte = 0.5; this.dx = this.dy = 0;
     }
-    entre() { this.J.dire('Pique d’un côté, ressors en face'); }
+    entre() { this.J.dire('Pique d\'un côté, ressors en face'); }
     /* chaque point rapproche les berges autour de lui */
     ouverture(t) { let w = this.max * Math.pow(Math.max(0, Math.sin(t * Math.PI)), 0.55); for (const p of this.pts) { const d = (t - p.t) * this.lg.l / PORTEE; w *= 1 - p.f * Math.exp(-d * d); } return w; }
     reste() { let m = 0, l = 0; for (let i = 1; i < 60; i++) { const w = this.ouverture(i / 60); m = Math.max(m, w); l += w; } return { m, moy: l / 59 }; }
@@ -55,6 +55,6 @@
   }
   exercice({
     vie: 88, limite: 65, etapes: [], debut: (J) => new Scene(J),
-    erreurs: { serres: ['等', 'Points trop rapprochés : espace-les régulièrement.'], biais: ['直', 'Aiguille de travers : passe bien en face.'], inegal: ['対', 'Un côté plus long que l’autre : la berge se décale.'], bord: ['縁', 'Trop près du bord : le fil déchire la peau.'], dedans: ['中', 'Piqué dans la plaie au lieu de la peau.'], traverse: ['対', 'L’aiguille n’a pas traversé la plaie.'], lache: ['緩', 'Fil trop lâche : la plaie bâille.'], etrangle: ['締', 'Fil trop serré : la peau blanchit et meurt.'], ouverte: ['縫', 'Plus de fil, et la plaie est encore ouverte.'] },
+    erreurs: { serres: ['等', 'Points trop rapprochés : espace-les régulièrement.'], biais: ['直', 'Aiguille de travers : passe bien en face.'], inegal: ['対', 'Un côté plus long que l\'autre : la berge se décale.'], bord: ['縁', 'Trop près du bord : le fil déchire la peau.'], dedans: ['中', 'Piqué dans la plaie au lieu de la peau.'], traverse: ['対', 'L\'aiguille n\'a pas traversé la plaie.'], lache: ['緩', 'Fil trop lâche : la plaie bâille.'], etrangle: ['締', 'Fil trop serré : la peau blanchit et meurt.'], ouverte: ['縫', 'Plus de fil, et la plaie est encore ouverte.'] },
   });
 })();

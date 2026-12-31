@@ -7,7 +7,7 @@
       this.J = J; this.n = n || 0; this.photo = KZ.Images.peau; this.tourne = true; this.zone = [1120, 640]; this.focus = { x: 745, y: 475 }; this.sang = new KZ.Sang(1500, 1000); this.dx = this.dy = 0; this.t = 0; this.cut = []; this.sorti = 0; this.vit = 0; this.lame = false;
       const a = D.hasard(-0.3, 0.3), s = D.choix([1, -1]), h = [70, 120, 150][this.n], P = [[-420, 0], [-220, -h * s * 0.8], [0, this.n === 1 ? -h * s : 0], [220, this.n === 1 ? -h * s * 0.7 : h * s * 0.8], [420, 0]], R = ([u, v]) => [745 + Math.cos(a) * u - Math.sin(a) * v, 470 + Math.sin(a) * u + Math.cos(a) * v]; this.lg = new S.Ligne(P.map(R)); this.rem = new S.Remous(J.aide ? 6 : 3.6, 26); this.d0 = this.d1 = 0; this.seg = 0;
     }
-    entre() { this.J.dire(this.n ? '' : 'Pars d’un bout, geste lent et régulier'); }
+    entre() { this.J.dire(this.n ? '' : 'Pars d\'un bout, geste lent et régulier'); }
     bas(p) { const J = this.J, d = this.lg.a(this.t), k = D.dist(p.x, p.y, d.x, d.y); if (this.sorti) return; if (!this.t) { const f = this.lg.a(1); if (D.dist(p.x, p.y, f.x, f.y) < 60) { this.lg = new S.Ligne(this.lg.p.slice().reverse()); return this.bas(p); } } if (k < 62) { this.lame = true; this.ec = 0; this.vm = V; this.long = 0; this.lx = p.x; this.ly = p.y; Son.frotte(0.8); } else if (this.lg.proche(p.x, p.y).t > 0.02) { J.note('rate', p.x, p.y, 'milieu'); J.blesser(5); this.sang.jaillir(p.x, p.y, 0.4); } }
     haut() { if (!this.lame) return; this.lame = false; if (this.t < 0.985 && this.t > 0.02) { const l = this.lg.a(this.t); this.J.note('rate', l.x, l.y, 'leve'); this.J.blesser(4); } }
     maj(dt) {
@@ -28,6 +28,6 @@
   }
   KZ.exercice({
     vie: 86, limite: 50, etapes: ['一', '二', '三'], debut: (J) => new Scene(J),
-    erreurs: { vite: ['速', 'Trop rapide : la lame coupe trop profond.'], lent: ['遅', 'Trop lent : la lame accroche et dentelle la peau.'], tremble: ['震', 'Tremblement : la coupe s’écarte du tracé.'], hors: ['外', 'Lame sortie du tracé.'], leve: ['離', 'Lame levée avant la fin : un seul geste.'], milieu: ['端', 'Commence par un bout du tracé.'], saut: ['跳', 'La lame a sauté un morceau.'] },
+    erreurs: { vite: ['速', 'Trop rapide : la lame coupe trop profond.'], lent: ['遅', 'Trop lent : la lame accroche et dentelle la peau.'], tremble: ['震', 'Tremblement : la coupe s\'écarte du tracé.'], hors: ['外', 'Lame sortie du tracé.'], leve: ['離', 'Lame levée avant la fin : un seul geste.'], milieu: ['端', 'Commence par un bout du tracé.'], saut: ['跳', 'La lame a sauté un morceau.'] },
   });
 })();

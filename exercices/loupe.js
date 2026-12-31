@@ -50,6 +50,6 @@
   }
   KZ.exercice({
     vie: 86, limite: 80, bpm: 90, etapes: ['一', '二', '三', '四'], debut: (J) => { S.paume(); return new Scene(J); },
-    erreurs: { physique: ['傷', 'Douleur localisée, plaie, bleu, brûlure : blessure physique.'], poison: ['毒', 'Sueurs, veines sombres, coeur irrégulier : poison.'], epuise: ['尽', 'Tenketsu éteints, pouls lent, tremblements : épuisement.'], aggrave: ['禁', 'Chakra médical sur un épuisement : l’état s’aggrave.'], action: ['違', 'Ce soin ne correspond pas au diagnostic.'], patience: ['待', 'Le patient a trop attendu.'] },
+    erreurs: { physique: ['傷', 'Douleur localisée, plaie, bleu, brûlure : blessure physique.'], poison: ['毒', 'Sueurs, veines sombres, coeur irrégulier : poison.'], epuise: ['尽', 'Tenketsu éteints, pouls lent, tremblements : épuisement.'], aggrave: ['禁', 'Chakra médical sur un épuisement : l\'état s\'aggrave.'], action: ['違', 'Ce soin ne correspond pas au diagnostic.'], patience: ['待', 'Le patient a trop attendu.'] },
   });
 })();
