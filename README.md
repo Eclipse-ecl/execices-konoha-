@@ -16,7 +16,19 @@ Le SQL est déjà installé dans le projet Supabase relié au jeu, et l'adresse 
 
 Pour changer de projet : dans Supabase, ouvre **SQL Editor**, colle tout le contenu de `supabase/01-scores.sql`, puis **Run**. Remplace ensuite les deux lignes en haut de `js/scores.js`.
 
-Sans réseau, les scores restent dans le navigateur et le jeu marche normalement. Les tables commencent toutes par `exo_`, donc elles ne touchent pas au reste du projet. N'active pas les connexions anonymes de Supabase pour ce jeu, il n'en a pas besoin.
+Pour choisir le code de la page Gérance dans un nouveau projet, lance une fois dans SQL Editor `select public.exo_gerance_definir('ton code');` (10 caractères au moins). Ne l'écris jamais dans un fichier du site.
+
+Sans réseau, le jeu marche normalement : les parties attendent dans le navigateur et partent à la prochaine visite. Les tables commencent toutes par `exo_`, donc elles ne touchent pas au reste du projet. N'active pas les connexions anonymes de Supabase pour ce jeu, il n'en a pas besoin.
+
+## Prénom et nom
+
+Avant le premier exercice, chaque personne entre le prénom et le nom de son personnage. Ils sont visibles par tout le monde dans le classement. Il n'y a pas de mot de passe : le navigateur garde une clé secrète. Quelqu'un qui joue sur deux appareils apparaît donc deux fois, et la gérance peut réunir ses deux inscriptions.
+
+## Classement et gérance
+
+`classement.html` montre à tous le niveau et les réussites de chacun, en général ou pour un exercice. Un rang D rapporte 1 point, un S en rapporte 5, en normal et en expert. Un niveau tous les 12 points, jusqu'au niveau 20.
+
+`gerance.html` demande un code. On y voit toutes les parties et les erreurs de chaque personne, les exercices les plus ratés, et on peut renommer, réunir, effacer des scores ou supprimer quelqu'un. L'accès dure 12 heures. Le code se change depuis la page.
 
 ## Les fichiers
 
@@ -24,14 +36,16 @@ Sans réseau, les scores restent dans le navigateur et le jeu marche normalement
 | --- | --- |
 | `index.html` | le tableau des missions |
 | `exercice.html` | la page commune à tous les exercices (`exercice.html?e=suture`) |
+| `classement.html`, `gerance.html` | le classement et la gérance |
 | `exercices/` | un fichier par exercice |
 | `js/catalogue.js` | la liste des exercices : nom, difficulté, règle à retenir |
-| `js/scores.js` | scores, records, réglages et Supabase |
+| `js/explications.js` | les explications affichées avant chaque exercice et avec le bouton « ? » |
+| `js/scores.js` | joueurs, scores, records, réglages et Supabase |
 | `js/moteur.js`, `js/soin.js`, `js/rendu.js`, `js/son.js` | moteur de jeu, instruments, sang et peau, sons |
 | `images/` | dessins du jeu, et `images/fiches/` pour les vignettes de l'accueil |
 
-Pour ajouter un exercice : une ligne dans `js/catalogue.js`, un fichier dans `exercices/`, une vignette dans `images/fiches/`, et une ligne dans la liste du SQL.
+Pour ajouter un exercice : une ligne dans `js/catalogue.js`, un fichier dans `exercices/`, ses explications dans `js/explications.js`, une vignette dans `images/fiches/`, et une ligne dans la liste du SQL.
 
 ## Notes et rangs
 
-S à partir de 920 points, A à 800, B à 650, C à 480, D en dessous. Le mode expert s'ouvre avec un rang A : moins de temps, plus d'étapes et aucune jauge d'aide.
+S à partir de 920 points, A à 800, B à 650, C à 480, D en dessous. Le mode normal explique chaque erreur sur le moment et pardonne davantage. Le mode expert s'ouvre avec un rang A : moins de temps, plus d'étapes et aucune aide.

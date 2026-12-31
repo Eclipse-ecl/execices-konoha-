@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr" data-theme="sombre">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Classement · Exercices médicaux de Konoha</title>
+<meta name="description" content="Le niveau et les réussites de la section médicale de Konoha.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Outfit:wght@400;600&family=Yuji+Boku&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+<div class="page">
+  <nav class="menu" aria-label="Menu"></nav>
+  <main class="salle">
+    <div class="decor" aria-hidden="true"><img alt=""><i></i></div>
+    <header class="haut">
+      <div><h1>Classement</h1><p>Le niveau et les réussites de chacun</p></div>
+      <div class="choix"><label class="cache" for="quoi">Classement affiché</label><select id="quoi"><option value="">Tous les exercices</option></select><div class="bascule" role="group" aria-label="Mode" hidden><button type="button" data-m="normal" aria-pressed="true">Normal</button><button type="button" data-m="expert" aria-pressed="false">Expert</button></div></div>
+    </header>
+    <section class="feuille" aria-live="polite"></section>
+    <p class="legende">Rang D : 1 point, C : 2, B : 3, A : 4, S : 5, en normal et en expert. Un niveau tous les 12 points, jusqu'au niveau 20.</p>
+  </main>
+</div>
+<script src="js/outils.js"></script>
+<script src="js/scores.js"></script>
+<script src="js/son.js"></script>
+<script src="js/catalogue.js"></script>
+<script src="images/salle.js"></script>
+<script src="js/interface.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/classement.js"></script>
+</body>
+</html>

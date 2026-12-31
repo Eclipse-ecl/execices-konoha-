@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const KZ = window.KZ, $ = KZ.$, D = KZ.D, R = KZ.Reglages, q = (s) => document.querySelector(s);
-  KZ.menu(q('.menu'), ''); q('.menu .maison').setAttribute('aria-current', 'page');
+  KZ.menu(q('.menu'), 'index');
   const mur = q('.mur'), img = q('.fond img'), planche = q('.planche'), plaques = q('.plaques'); img.src = KZ.Images.tableau.src || KZ.Images.tableau;
 
   /* l'intérieur du tableau, dans le dessin (1600 × 900) ; on l'étire pour qu'il épouse la zone des fiches */
@@ -23,12 +23,20 @@
   };
   const compter = () => {
     const n = KZ.Catalogue.filter(fait).length, t = KZ.Catalogue.length; q('.compte b').textContent = n; q('.compte span').textContent = t; q('.avance .jauge i').style.transform = `scaleX(${n / t})`;
+    const j = KZ.Scores.joueur(), c = q('.joueur'); c.querySelector('b').textContent = j ? j.prenom + ' ' + j.nom : 'Entre ton nom'; c.querySelector('small').textContent = j ? 'Niveau ' + KZ.Scores.niveau(KZ.Scores.pointsDe(rec)).n : 'pour commencer';
     [...plaques.children].forEach((b) => { const l = liste(b.dataset.g); b.querySelector('span span').textContent = l.filter(fait).length + ' sur ' + l.length; });
   };
   for (const g of KZ.Groupes) { const b = $(`<button class="plaque" type="button" role="tab" data-g="${g.id}" aria-label="${g.nom}"><i aria-hidden="true">${g.k}</i><span><b>${g.nom}</b><span></span></span></button>`); b.onclick = () => montrer(g.id); plaques.append(b); }
   plaques.onkeydown = (e) => { const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!s) return; const i = KZ.Groupes.findIndex((g) => g.id === actif), n = (i + s + KZ.Groupes.length) % KZ.Groupes.length; montrer(KZ.Groupes[n].id); plaques.children[n].focus(); };
   q('.hasard').onclick = (e) => { e.preventDefault(); const a = KZ.Catalogue.filter((f) => !fait(f)), f = D.choix(a.length ? a : KZ.Catalogue); location.href = 'exercice.html?e=' + f.id; };
-  KZ.Scores.records().then((r) => { rec = r || {}; compter(); montrer(actif); }).catch(() => { compter(); montrer(actif); });
+  const charger = () => KZ.Scores.records().then((r) => { rec = r || {}; compter(); montrer(actif); }).catch(() => { compter(); montrer(actif); });
+  compter(); charger();
+  /* le joueur : entrer son nom, le corriger, ou laisser la place à quelqu'un d'autre */
+  const demander = (corriger) => { const f = KZ.fenetre(KZ.identite({ corriger, fini: () => { f(); charger(); }, annuler: () => f() })); };
+  q('.joueur').onclick = () => {
+    const j = KZ.Scores.joueur(); if (!j) return demander(false); const p = $('<section class="panneau"><div class="tete"><span class="tampon">名</span><div><h1></h1><p>Tes parties sont enregistrées à ce nom.</p></div></div><div class="boutons"><button class="bouton autre" type="button">Changer de joueur</button><button class="bouton second nom" type="button">Corriger mon nom</button><button class="bouton second non" type="button">Fermer</button></div></section>');
+    p.querySelector('h1').textContent = j.prenom + ' ' + j.nom; const f = KZ.fenetre(p); p.querySelector('.non').onclick = f; p.querySelector('.autre').onclick = () => { f(); demander(false); }; p.querySelector('.nom').onclick = () => { f(); demander(true); };
+  };
 
   /* pétales qui tombent devant le mur */
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {

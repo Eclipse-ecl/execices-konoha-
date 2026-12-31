@@ -1,0 +1,46 @@
+/* Pages classement et gérance : une grande feuille posée devant la salle de soin. */
+.salle { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 22px 32px 18px; background: #1c1422; }
+.salle > * { position: relative; }
+.decor { position: absolute !important; inset: 0; pointer-events: none; } .decor img { width: 100%; height: 100%; object-fit: cover; display: block; } .decor i { position: absolute; inset: 0; background: linear-gradient(#150c22, #1b1024); opacity: .72; }
+:root[data-theme='clair'] .decor i { background: #f3ebdd; opacity: .45; }
+.haut { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; min-height: 74px; }
+.haut h1 { font-size: clamp(30px, 3.6vw, 48px); } .haut p { margin: 2px 0 0; } .choix { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+select, input { font: inherit; color: var(--texte); background: var(--fond); border: 1.5px solid var(--bord); border-radius: 12px; min-height: 48px; padding: 8px 14px; } select:focus-visible, input:focus-visible { outline: 3px solid var(--rose-clair); outline-offset: 2px; }
+.bascule { display: flex; background: var(--carte); border: 1.5px solid var(--bord); border-radius: 12px; padding: 3px; } .bascule button { min-height: 42px; padding: 0 18px; border-radius: 9px; color: var(--doux); font-weight: 600; } .bascule button[aria-pressed='true'], .bascule button[aria-selected='true'] { background: var(--rose); color: #2b0f17; } :root[data-theme='clair'] .bascule button[aria-pressed='true'], :root[data-theme='clair'] .bascule button[aria-selected='true'] { color: #fff6ea; }
+.salle .bouton.second { background: var(--carte); }
+
+.feuille { flex: 1; min-height: 0; overflow: auto; background: var(--carte); border: 1px solid var(--bord); border-radius: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, .35); }
+.feuille.nue { background: none; border: 0; box-shadow: none; display: grid; place-items: center; padding: 12px 0; }
+.legende { margin: 0; font-size: 14px; color: var(--texte); }
+table { width: 100%; border-collapse: collapse; } th { text-align: left; font-weight: 600; font-size: 14px; color: var(--doux); padding: 14px 14px 10px; white-space: nowrap; } .feuille > table th, .feuille > div > table th { position: sticky; top: 0; background: var(--carte); z-index: 1; box-shadow: 0 1px 0 var(--bord); }
+td { padding: 10px 14px; border-top: 1px solid var(--bord); vertical-align: middle; } tbody tr[role='button'] { cursor: pointer; } tbody tr[role='button']:hover { background: color-mix(in srgb, var(--rose) 9%, transparent); } tbody tr:focus-visible { outline: 3px solid var(--rose-clair); outline-offset: -3px; }
+tr.moi { background: color-mix(in srgb, var(--rose) 15%, transparent); } tr.moi td:first-child { box-shadow: inset 4px 0 0 var(--rose); }
+.c-place { width: 84px; text-align: center; } .place { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; } .tampon.place { width: 44px; height: 44px; border-radius: 9px; font: 27px/1 var(--kanji); margin: 0 auto; }
+.c-nom b { font-weight: 600; font-size: 17px; overflow-wrap: anywhere; } .c-nom em { font-style: normal; font-size: 14px; background: var(--rose); color: #2b0f17; border-radius: 6px; padding: 1px 8px; margin-left: 8px; white-space: nowrap; } :root[data-theme='clair'] .c-nom em { color: #fff6ea; } .c-nom small { display: none; color: var(--doux); font-size: 14px; }
+.c-niv { width: 190px; } .c-fait { width: 170px; } .c-taux, .c-vu { white-space: nowrap; } .c-s, .c-nb { font-variant-numeric: tabular-nums; } .c-vu { color: var(--doux); }
+.mesure span { display: block; font-size: 14px; color: var(--doux); line-height: 1.3; } .piste { height: 6px; margin-top: 4px; border-radius: 4px; background: color-mix(in srgb, var(--rose) 24%, transparent); overflow: hidden; } .piste i { display: block; height: 100%; border-radius: 4px; background: var(--rose); }
+.niveau { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 10px; align-items: center; } .niveau > b { grid-row: 1 / 3; font: 34px/1 var(--titre); color: var(--rose); text-align: center; } .niveau .piste { margin-top: 0; }
+.note { display: inline-grid; place-items: center; min-width: 34px; height: 34px; border-radius: 8px; background: var(--tampon); color: #ffe9dd; font: 22px/1 var(--titre); transform: rotate(-4deg); } .note.vide { background: none; border: 1.5px dashed var(--bord); color: var(--doux); transform: none; font-family: var(--corps); } .note.rate { background: none; color: var(--doux); font: 600 15px/1 var(--corps); transform: none; }
+p.note { display: block; background: none; color: var(--doux); font: 14px/1.4 var(--corps); transform: none; height: auto; margin: 10px 0 0; }
+.rien, .attente { padding: 48px 20px; text-align: center; color: var(--doux); } .rien p { margin: 0 0 14px; }
+
+/* ---------- fiche d'un joueur ---------- */
+.panneau.large { width: min(860px, 100%); } .panneau.large .tete, .panneau.porte .tete { padding-right: 0; }
+.cols, .carnet .ligne { display: grid; grid-template-columns: minmax(0, 1fr) 64px 64px; gap: 8px; align-items: center; } .cols { margin-top: 18px; font-size: 14px; color: var(--doux); text-align: center; } .cols span:first-child { text-align: left; }
+.carnet h2, .bloc-titre h2 { font-size: 23px; margin: 16px 0 4px; } .carnet .ligne { padding: 6px 0; border-top: 1px solid var(--bord); justify-items: center; } .carnet .titre { justify-self: start; } .carnet small { display: block; color: var(--doux); font-size: 14px; } .vierge .titre { color: var(--doux); }
+
+/* ---------- gérance ---------- */
+.tuiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 16px 16px 0; } .tuiles div { background: var(--fond); border-radius: 12px; padding: 10px 14px; } .tuiles b { display: block; font-size: 26px; font-weight: 600; line-height: 1.2; } .tuiles span { color: var(--doux); font-size: 14px; }
+.cherche { margin: 14px 16px 4px; width: min(340px, calc(100% - 32px)); } .intro { margin: 16px 16px 0; color: var(--doux); } .doux { color: var(--doux); }
+.c-err { font-size: 14px; color: var(--doux); line-height: 1.4; } .c-err span { display: block; } .soucis { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; } .soucis li { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 12px; align-items: center; } .soucis li > b { background: var(--fond); border-radius: 8px; height: 38px; display: grid; place-items: center; font-weight: 600; font-variant-numeric: tabular-nums; } .soucis small { display: block; color: var(--doux); font-size: 14px; }
+.reglage { padding: 22px; max-width: 520px; } .reglage p { margin: 0 0 16px; } .bouton.danger { background: var(--tampon); color: #ffe9dd !important; } .large .champs { flex: 1 0 100%; margin: 0; } .large .boutons { margin-top: 18px; }
+.panneau .c-nom small { display: block; } .panneau td, .panneau th { padding-left: 8px; padding-right: 8px; }
+
+@media (max-width: 1080px) { .c-vu, .c-s { display: none; } }
+@media (max-width: 760px) {
+  .salle { padding: 14px 12px 78px; gap: 10px; } .haut { min-height: 0; } .haut h1 { font-size: 32px; } .choix, .choix select { width: 100%; } .bascule { flex: 1; } .bascule button { flex: 1; padding: 0 8px; }
+  thead { display: none; } .c-fait:not(.garde), .c-taux { display: none; } .c-nom small { display: block; } td { padding: 10px 8px; } .c-place { width: 58px; } .c-niv { width: 72px; } .niveau { display: block; } .niveau span, .niveau .piste { display: none; } .c-fait.garde { width: 116px; }
+  .tuiles { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px 12px 0; } .cherche { margin: 12px 12px 2px; width: calc(100% - 24px); } .cols, .carnet .ligne { grid-template-columns: minmax(0, 1fr) 54px 54px; }
+  tr:has(.c-err) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; border-top: 1px solid var(--bord); } tr:has(.c-err) td { border: 0; } tr:has(.c-err) .c-err { grid-column: 1 / -1; padding-top: 0; } tr:has(.c-err) .c-err:empty { display: none; }
+}

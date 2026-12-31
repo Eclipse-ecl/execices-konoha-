@@ -26,7 +26,7 @@
       }
     }
     /* durée réelle de l'appui, même si l'écran est lent */
-    tenue() { return Math.max(this.J.duree - this.t0, this.J.pause ? 0 : (performance.now() - this.r0) / 1000); }
+    tenue() { return Math.max(this.J.duree - this.t0, this.J.pause || this.J.gele ? 0 : (performance.now() - this.r0) / 1000); }
     combien() { return this.serie && this.J.aide ? 15 : SERIE; }
     maj(dt) {
       const J = this.J, a = this.appui; J.drain = this.phase === 'repart' ? 0 : J.aide ? 1.1 : 1.7; J.pale = D.mix(J.pale, 0.6, dt);

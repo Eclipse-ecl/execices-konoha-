@@ -18,8 +18,8 @@
       ev('pointermove', (e) => { if (this.actif && this.actif !== e.pointerId) return; this.appel('bouge'); });
       const fin = (e) => { if (this.actif && this.actif !== e.pointerId) return; this.actif = null; if (!this.ptr.bas) return; this.ptr.bas = false; this.appel('haut'); };
       ev('pointerup', fin); ev('pointercancel', fin); this.toile.addEventListener('contextmenu', (e) => e.preventDefault());
-      document.addEventListener('visibilitychange', () => { if (document.hidden && this.etat === 'jeu') { this.pause = true; Son.ambiance(false); } else { this.pause = false; if (this.etat === 'jeu') Son.ambiance(true); } });
-      let avant = 0; const tour = (m) => { requestAnimationFrame(tour); const dt = Math.min(0.05, (m - avant) / 1000 || 0.016); avant = m; if (this.pause) return; this.maj(dt); this.dessine(); };
+      document.addEventListener('visibilitychange', () => { if (document.hidden && this.etat === 'jeu') { this.pause = true; Son.ambiance(false); } else { this.pause = false; if (this.etat === 'jeu' && !this.gele) Son.ambiance(true); } });
+      let avant = 0; const tour = (m) => { requestAnimationFrame(tour); const dt = Math.min(0.05, (m - avant) / 1000 || 0.016); avant = m; if (this.pause || this.gele) return; this.maj(dt); this.dessine(); };
       requestAnimationFrame(tour);
     }
     appel(n) { if (this.etat === 'jeu' && this.scene && !this.passage && this.scene[n]) this.scene[n](this.ptr); }
@@ -59,7 +59,7 @@
       if (this.etat !== 'jeu') return; const [sx, sy] = this.versEcran(x, y);
       this.notes.push({ type, p: poids || 1 });
       if (type === 'rate') {
-        this.combo = 0; this.secousse = 1; this.rouge = 0.8; Son.rate(); if (code) this.erreurs[code] = (this.erreurs[code] || 0) + 1; this.eclats(sx, sy, '#ff5a5a', 8);
+        this.combo = 0; this.secousse = 1; this.rouge = 0.8; Son.rate(); if (code) this.faute(code); this.eclats(sx, sy, '#ff5a5a', 8);
       } else {
         this.combo++; this.comboMax = Math.max(this.comboMax, this.combo); const p = type === 'parfait';
         p ? Son.parfait(this.combo) : Son.bien(); this.cercles.push({ x: sx, y: sy, t: 0, p }); this.eclats(sx, sy, p ? '#8dffc4' : '#cfe9ff', p ? 14 : 6); if (p && this.combo % 5 === 0) this.lignes = 1;
@@ -72,8 +72,9 @@
     etape(i) { Son.tampon(); this.secousse = Math.max(this.secousse, 0.35); this.hud.etape(i); }
     dire(t) { this.hud.dire(this.aide ? t : ''); }
     soigner(n) { this.vie = Math.min(this.vieMax, this.vie + n); }
-    blesser(n) { this.vie -= n; }
-    faute(code) { this.erreurs[code] = (this.erreurs[code] || 0) + 1; }
+    /* en mode normal on apprend : les fautes coûtent moins cher et leur raison s'affiche tout de suite */
+    blesser(n) { this.vie -= n * (this.aide ? 0.75 : 1); }
+    faute(code) { this.erreurs[code] = (this.erreurs[code] || 0) + 1; if (this.aide) this.hud.raison(code); }
     finir(reussi, cause) { if (this.etat !== 'jeu') return; this.etat = 'fin'; Son.ambiance(false); this.hud.montrer(false); if (reussi) Son.succes(); else { Son.plat(); setTimeout(Son.echec, 500); } this.cfg.fin({ reussi, cause }); }
 
     /* ---------- effets ---------- */
@@ -91,7 +92,7 @@
         const danger = 1 - D.borne(this.vie / 70, 0, 1); if (!this.manuel) { this.bpm = D.mix(this.bpm, (this.bpmVoulu || 88) + danger * 62, dt * 0.8); this.phase += dt * this.bpm / 60; } this.pale = D.mix(this.pale, D.borne((55 - this.vie) / 55, 0, 1), dt * 1.5);
         if (this.phase >= 1) { this.phase -= 1; Son.coeur(0.35 + danger * 0.65, danger); this.hud.battement(); if (s && !this.passage && s.battement) s.battement(); }
         Son.tendre(danger); Son.rythme();
-        if (!this.passage) { this.vie -= this.drain * this.vit * dt; if (s && s.maj) s.maj(dt); }
+        if (!this.passage) { this.vie -= this.drain * this.vit * (this.aide ? 0.8 : 1) * dt; if (s && s.maj) s.maj(dt); }
         if (this.etat === 'jeu' && this.vie <= 0) { this.vie = 0; if (!(this.cfg.arret && this.cfg.arret())) this.finir(false, 'vie'); }
         else if (this.etat === 'jeu' && this.reste <= 0) this.finir(false, 'temps');
         this.hud.maj(this, dt);
