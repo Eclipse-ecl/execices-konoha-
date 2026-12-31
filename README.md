@@ -12,10 +12,11 @@ GitHub Pages est déjà activé sur ce dépôt : chaque envoi sur la branche par
 
 ## Scores en ligne avec Supabase
 
-1. Dans Supabase, ouvre **SQL Editor**, colle tout le contenu de `supabase/01-scores.sql`, puis **Run**.
-2. C'est tout : l'adresse du projet et la clé publique sont déjà dans `js/scores.js`.
+Le SQL est déjà installé dans le projet Supabase relié au jeu, et l'adresse du projet est dans `js/scores.js`. Rien à faire.
 
-Tant que le SQL n'est pas lancé, les scores restent dans le navigateur et le jeu marche normalement. Les tables commencent toutes par `exo_`, donc elles ne touchent pas au reste du projet. N'active pas les connexions anonymes de Supabase pour ce jeu, il n'en a pas besoin.
+Pour changer de projet : dans Supabase, ouvre **SQL Editor**, colle tout le contenu de `supabase/01-scores.sql`, puis **Run**. Remplace ensuite les deux lignes en haut de `js/scores.js`.
+
+Sans réseau, les scores restent dans le navigateur et le jeu marche normalement. Les tables commencent toutes par `exo_`, donc elles ne touchent pas au reste du projet. N'active pas les connexions anonymes de Supabase pour ce jeu, il n'en a pas besoin.
 
 ## Les fichiers
 
