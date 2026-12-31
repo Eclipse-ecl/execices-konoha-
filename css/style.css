@@ -93,3 +93,21 @@ h1, h2 { font-family: var(--titre); font-weight: 400; line-height: 1.1; margin: 
   .chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); } .regle { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .panneau, .gestes span.fait, .rang { animation: none; } }
+
+/* ---------- consigne, aperçu du geste, branche ---------- */
+.dire { position: absolute; left: 50%; bottom: 20px; transform: translate(-50%, 10px); background: rgba(23, 19, 26, .88); border: 1px solid #3a3040; color: #efe6da; padding: 8px 20px; border-radius: 999px; font-weight: 600; opacity: 0; transition: .2s; pointer-events: none; z-index: 5; white-space: nowrap; }
+.dire.on { opacity: 1; transform: translate(-50%, 0); }
+.apercu { display: flex; align-items: center; gap: 20px; margin-top: 20px; }
+.geste { width: 104px; height: 104px; flex: none; background: var(--fond); border-radius: 16px; stroke: var(--texte); stroke-width: 2.4; fill: var(--carte); stroke-linejoin: round; stroke-linecap: round; }
+.geste .g-piste { fill: none; stroke: var(--rose); stroke-dasharray: 1 7; stroke-width: 4; } .geste .g-onde { fill: none; stroke: var(--rose); transform-origin: 40px 30px; animation: onde 1.6s infinite; } .geste .g-onde.vite { animation-duration: .6s; }
+.geste .g-appui { animation: appui 1.6s infinite; } .geste .g-tape { animation: appui .6s infinite; } .geste .g-glisse { animation: glisse 1.8s infinite alternate ease-in-out; } .geste .g-trace { animation: trace 2.2s infinite alternate ease-in-out; } .geste .g-tourne { animation: tourne 2s infinite linear; }
+@keyframes onde { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes appui { 0%, 100% { transform: none; } 45% { transform: translateY(5px) scale(.97); } }
+@keyframes glisse { from { transform: translateX(-24px); } to { transform: translateX(22px); } }
+@keyframes trace { 0% { transform: translate(-27px, 3px); } 35% { transform: translate(-8px, -8px); } 65% { transform: translate(6px, 1px); } 100% { transform: translate(27px, -4px); } }
+@keyframes tourne { 0% { transform: translate(0, 0); } 25% { transform: translate(20px, 20px); } 50% { transform: translate(0, 40px); } 75% { transform: translate(-20px, 20px); } 100% { transform: translate(0, 0); } }
+.fiche { display: grid; gap: 4px; color: var(--doux); } .fiche b { color: var(--texte); margin-left: 6px; }
+.fautes em { font-style: normal; color: var(--doux); font-size: 14px; } .perdu .rang { filter: grayscale(.4) brightness(.8); }
+.panneau .branche { right: 0; top: 0; height: auto; } .panneau .tete { padding-right: 90px; } .panneau.fin .tete { padding-right: 150px; }
+.bouton.second svg { margin: 0; }
+@media (max-width: 760px) { .dire { bottom: 74px; font-size: 14px; padding: 6px 14px; } .combo { right: 14px; bottom: 120px; } .panneau .tete, .panneau.fin .tete { padding-right: 60px; } .geste { width: 84px; height: 84px; } .regle { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
