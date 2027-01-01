@@ -52,6 +52,11 @@
   S.frotte = faire((t, v) => { souffle(t, 0.06, 'bandpass', 700, 420, 5, 0.35 * v); });
   S.toux = faire((t) => { for (const d of [0, 0.2]) { souffle(t + d, 0.15, 'bandpass', 820, 340, 1.4, 0.6, 0.008, 1); osc(170, 92, t + d, 0.13, 'sawtooth', 0.08); } });
   S.inspire = faire((t) => { souffle(t, 1.1, 'bandpass', 480, 1500, 0.9, 0.3, 0.5, 1); });
+  /* souffles malades : sifflant, mouillé, court */
+  S.siffle = faire((t) => { souffle(t, 0.9, 'bandpass', 900, 1700, 9, 0.5, 0.25, 1); osc(1180, 1420, t + 0.1, 0.8, 'sine', 0.05, 0.25, 1); souffle(t + 1.1, 0.8, 'bandpass', 1500, 800, 8, 0.35, 0.2, 1); });
+  S.gargouille = faire((t) => { for (let i = 0; i < 9; i++) { const d = i * 0.11 + Math.random() * 0.06; osc(150 + Math.random() * 190, 330 + Math.random() * 240, t + d, 0.08, 'sine', 0.12, 0.01); } souffle(t, 1, 'bandpass', 420, 700, 1.4, 0.22, 0.3); });
+  S.court = faire((t) => { for (let i = 0; i < 3; i++) souffle(t + i * 0.34, 0.2, 'bandpass', 620, 1100, 1.1, 0.3, 0.06, 1); });
+  S.aspire = faire((t, v) => { souffle(t, 0.17, 'bandpass', 1300, 1900, 2.4, 0.22 * v, 0.02); osc(90 + Math.random() * 60, 200, t, 0.1, 'sine', 0.1 * v); });
   S.vent = faire((t) => { souffle(t, 1.9, 'bandpass', 260, 900, 0.8, 0.5, 0.7, 1); });
   S.alerte = faire((t) => { taiko(t, 0.8); taiko(t + 0.16, 0.9); corde(GAMME[1], t, 0.6); corde(GAMME[4], t, 0.5); });
   S.chakra = faire((t, v) => { osc(330, 660, t, 0.9, 'sine', 0.06 * v, 0.25, 1); osc(495, 990, t, 0.9, 'sine', 0.04 * v, 0.3, 1); souffle(t, 0.9, 'highpass', 5000, 9000, 0.5, 0.035 * v, 0.3); });

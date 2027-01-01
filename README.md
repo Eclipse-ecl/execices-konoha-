@@ -1,6 +1,6 @@
 # Exercices médicaux de Konoha
 
-24 exercices pratiques pour la section médicale (serveur Konoha Zenkai). On apprend les protocoles en faisant les gestes, à la souris ou au doigt.
+38 exercices pratiques (24 gestes et 14 mises en situation) pour la section médicale (serveur Konoha Zenkai). On apprend les protocoles en faisant les gestes, à la souris ou au doigt.
 
 ## Ouvrir le site
 
@@ -26,7 +26,7 @@ Sans réseau, le jeu marche normalement : les parties attendent dans le navigate
 
 ## Classement et gérance
 
-`classement.html` montre à tous le niveau et les réussites de chacun, en général ou pour un exercice. Un rang D rapporte 1 point, un S en rapporte 5, en normal et en expert. Un niveau tous les 12 points, jusqu'au niveau 20.
+`classement.html` montre à tous le niveau et les réussites de chacun, en général ou pour un exercice. Un rang D rapporte 1 point, un S en rapporte 5, en normal et en expert. Un niveau tous les 12 points, jusqu'au niveau 30.
 
 `gerance.html` demande un code. On y voit toutes les parties et les erreurs de chaque personne, les exercices les plus ratés, et on peut supprimer des tentatives, renommer, réunir, effacer tous les scores ou supprimer quelqu'un. L'accès dure 12 heures. Le code se change depuis la page.
 
@@ -42,9 +42,14 @@ Sans réseau, le jeu marche normalement : les parties attendent dans le navigate
 | `js/explications.js` | les explications affichées avant chaque exercice et avec le bouton « ? » |
 | `js/scores.js` | joueurs, scores, records, réglages et Supabase |
 | `js/moteur.js`, `js/soin.js`, `js/rendu.js`, `js/son.js` | moteur de jeu, instruments, sang et peau, sons |
+| `js/situation.js` | le déroulé commun des mises en situation : examen, premiers soins, transport, Kaiseki, préparation, opération, rangement |
+| `js/blessures.js` | les blessures, chacune avec ses signes, ses soins, ses pièges et son opération ; une mission en réunit une ou plusieurs |
+| `js/gestes.js`, `js/schemas.js`, `js/corps.js` | gestes, cartes dessinées et anatomie des mises en situation |
 | `images/` | dessins du jeu, et `images/fiches/` pour les vignettes de l'accueil |
 
 Pour ajouter un exercice : une ligne dans `js/catalogue.js`, un fichier dans `exercices/`, ses explications dans `js/explications.js`, une vignette dans `images/fiches/`, et une ligne dans la liste du SQL.
+
+Pour ajouter une mise en situation : décrire la blessure dans `js/blessures.js`, puis créer un fichier court dans `exercices/` qui dit quelles blessures tirer (voir `exercices/chute.js`).
 
 ## Notes et rangs
 

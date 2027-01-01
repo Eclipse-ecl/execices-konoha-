@@ -43,7 +43,7 @@
   const mieux = (a, b) => !b || a.score > b.score || (a.score === b.score && a.temps_ms < b.temps_ms);
 
   /* mêmes seuils et mêmes niveaux que dans supabase/01-scores.sql */
-  const SEUILS = [[920, 'S'], [800, 'A'], [650, 'B'], [480, 'C'], [0, 'D']], PAS = 12, MAX = 20;
+  const SEUILS = [[920, 'S'], [800, 'A'], [650, 'B'], [480, 'C'], [0, 'D']], PAS = 12, MAX = 30;
   const rang = (score) => SEUILS.find((s) => score >= s[0])[1], points = (r) => 'DCBAS'.indexOf(r) + 1;
 
   /* un nom déjà connu de la base rejoint la fiche de cette personne : ses résultats suivent d'un appareil à l'autre */

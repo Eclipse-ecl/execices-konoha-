@@ -8,7 +8,7 @@
 
   /* les raisons des erreurs sont écrites dans chaque exercice : on les lit là, une seule fois */
   let raisons = null; const RAISON = {}, script = (src) => new Promise((ok, non) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => non(new Error(src)); document.head.append(s); });
-  const lireRaisons = () => (raisons = raisons || (async () => { for (const s of ['rendu', 'moteur', 'soin']) await script('js/' + s + '.js'); KZ.exercice = (d) => { RAISON[document.currentScript.src.match(/([a-z]+)\.js$/)[1]] = d.erreurs || {}; }; await Promise.all(KZ.Catalogue.map((c) => script('exercices/' + c.id + '.js').catch(() => {}))); })().catch(() => { raisons = null; }));
+  const lireRaisons = () => (raisons = raisons || (async () => { for (const s of ['rendu', 'moteur', 'soin', 'corps', 'schemas', 'gestes', 'blessures', 'situation']) await script('js/' + s + '.js'); KZ.exercice = (d) => { RAISON[document.currentScript.src.match(/([a-z]+)\.js$/)[1]] = d.erreurs || {}; }; await Promise.all(KZ.Catalogue.map((c) => script('exercices/' + c.id + '.js').catch(() => {}))); })().catch(() => { raisons = null; }));
   const raison = (ex, code) => { const r = (RAISON[ex] || {})[code]; return r ? r[1] : code; };
 
   /* une erreur de laissez-passer ramène à la porte */

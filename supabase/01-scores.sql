@@ -22,11 +22,15 @@ create extension if not exists pgcrypto with schema extensions;
 create table if not exists public.exo_exercices (
   id          text primary key check (id ~ '^[a-z]{3,20}$'),
   ordre       smallint not null,
-  groupe      text not null check (groupe in ('urgence', 'bloc', 'soin', 'labo', 'chakra')),
+  groupe      text not null check (groupe in ('urgence', 'bloc', 'soin', 'labo', 'chakra', 'cas', 'multi')),
   kanji       text not null,
   difficulte  text not null check (difficulte in ('D', 'C', 'B', 'A', 'S')),
   nom         text not null
 );
+
+-- une base installée avant les mises en situation reçoit les deux nouveaux groupes
+alter table public.exo_exercices drop constraint if exists exo_exercices_groupe_check;
+alter table public.exo_exercices add constraint exo_exercices_groupe_check check (groupe in ('urgence', 'bloc', 'soin', 'labo', 'chakra', 'cas', 'multi'));
 
 insert into public.exo_exercices (id, ordre, groupe, kanji, difficulte, nom) values
   ('compression',    1, 'urgence', '止', 'C', 'Arrêter l''hémorragie'),
@@ -52,7 +56,21 @@ insert into public.exo_exercices (id, ordre, groupe, kanji, difficulte, nom) val
   ('kaiseki',       21, 'chakra',  '解', 'A', 'Kaiseki Kenshin'),
   ('loupe',         22, 'chakra',  '診', 'B', 'Lire les signes'),
   ('triage',        23, 'chakra',  '選', 'S', 'Triage de guerre'),
-  ('chakra',        24, 'chakra',  '癒', 'C', 'Main curative')
+  ('chakra',        24, 'chakra',  '癒', 'C', 'Main curative'),
+  ('poumon',        25, 'cas',    '肺', 'A', 'La lame dans le poumon'),
+  ('ventre',        26, 'cas',    '腹', 'A', 'L''hémorragie interne'),
+  ('tibia',         27, 'cas',    '折', 'B', 'La fracture ouverte'),
+  ('artere',        28, 'cas',    '脈', 'B', 'L''artère du bras'),
+  ('dos',           29, 'cas',    '背', 'A', 'Le dos brisé'),
+  ('noyade',        30, 'cas',    '溺', 'B', 'Le noyé'),
+  ('epuise',        31, 'cas',    '尽', 'B', 'Le chakra à sec'),
+  ('infection',     32, 'cas',    '膿', 'B', 'La plaie infectée'),
+  ('chute',         33, 'multi',  '落', 'A', 'La chute de la falaise'),
+  ('venin',         34, 'multi',  '毒', 'A', 'L''arme empoisonnée'),
+  ('katon',         35, 'multi',  '炎', 'A', 'Le souffle de feu'),
+  ('raiton',        36, 'multi',  '雷', 'A', 'Le foudroyé'),
+  ('parchemin',     37, 'multi',  '爆', 'A', 'Le parchemin explosif'),
+  ('guerre',        38, 'multi',  '戦', 'S', 'Retour du front')
 on conflict (id) do update set
   ordre = excluded.ordre, groupe = excluded.groupe, kanji = excluded.kanji,
   difficulte = excluded.difficulte, nom = excluded.nom;
@@ -189,14 +207,14 @@ returns text language sql immutable set search_path = '' as $$
   select btrim(regexp_replace(translate(coalesce(p_texte, ''), '’', ''''), '\s+', ' ', 'g'));
 $$;
 
--- points d'un rang : D 1, C 2, B 3, A 4, S 5. Un niveau tous les 12 points, 20 au plus (comme js/scores.js).
+-- points d'un rang : D 1, C 2, B 3, A 4, S 5. Un niveau tous les 12 points, 30 au plus (comme js/scores.js).
 create or replace function public.exo_points(p_rang text)
 returns integer language sql immutable set search_path = '' as $$
   select coalesce(position(p_rang in 'DCBAS'), 0);
 $$;
 create or replace function public.exo_niveau(p_points bigint)
 returns integer language sql immutable set search_path = '' as $$
-  select least(20, 1 + coalesce(p_points, 0) / 12)::integer;
+  select least(30, 1 + coalesce(p_points, 0) / 12)::integer;
 $$;
 
 -- ---------- donner son prénom et son nom (ou les corriger) ----------

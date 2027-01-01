@@ -4,11 +4,29 @@
   'use strict';
   const KZ = (window.KZ = window.KZ || {});
   KZ.Groupes = [
+    { id: 'cas', nom: 'Mises en situation', k: '全' }, { id: 'multi', nom: 'Blessures multiples', k: '重' },
     { id: 'urgence', nom: 'Urgences', k: '急' }, { id: 'bloc', nom: 'Bloc opératoire', k: '術' }, { id: 'soin', nom: 'Salle de soin', k: '看' },
     { id: 'labo', nom: 'Laboratoire', k: '血' }, { id: 'chakra', nom: 'Chakra et diagnostic', k: '気' },
   ];
   const e = (id, groupe, k, nom, rang, geste, but, images, regle) => ({ id, groupe, k, nom, rang, geste, but, images: images.split(' '), regle });
+  /* mise en situation : tout le protocole sur un patient ; mêmes images pour toutes, plus la zone soignée */
+  const c = (id, k, nom, rang, but, zone, regle) => e(id, zone.includes(' ') ? 'multi' : 'cas', k, nom, rang, 'glisser', but, zone + ' comptoir peau transfert brancard instruments outils objets hopital gants organes gaze rouleau mains', regle);
   KZ.Catalogue = [
+    c('poumon', '肺', 'La lame dans le poumon', 'A', 'Thorax percé, souffle sifflant', 'torse', [['刃', 'Ne jamais retirer la lame avant le bloc'], ['座', 'Poumon touché : demi-assis'], ['袋', 'Gants neufs avant de refermer'], ['助', 'Renfort : un ordre clair']]),
+    c('ventre', '腹', 'L\'hémorragie interne', 'A', 'Un bleu, un ventre dur, un pouls qui tombe', 'torse', [['隠', 'Une petite marque peut cacher pire'], ['水', 'Jamais à boire avant d\'opérer'], ['脚', 'Tension basse : jambes levées'], ['鉗', 'Clamper avant de recoudre']]),
+    c('tibia', '折', 'La fracture ouverte', 'B', 'L\'os sort de la jambe', 'jambe', [['血', 'Arrêter le sang avant la fracture'], ['固', 'Immobiliser avant de déplacer'], ['欠', 'Retirer les esquilles, puis réaligner'], ['袋', 'Gant percé : on en change']]),
+    c('artere', '脈', 'L\'artère du bras', 'B', 'Un fil a tranché le bras gauche', 'bras', [['押', 'Comprimer, puis garrot'], ['上', 'Garrot entre la plaie et le coeur'], ['鉗', 'Clamp en amont de la fuite'], ['緩', 'Enlever le clamp doucement']]),
+    c('dos', '背', 'Le dos brisé', 'A', 'Un seul faux mouvement le paralyse', 'dos', [['板', 'Attaché sur une planche, tout droit'], ['首', 'La tête et le cou d\'abord'], ['助', 'Ne jamais le soulever seul'], ['座', 'Ne jamais l\'asseoir']]),
+    c('noyade', '溺', 'Le noyé', 'B', 'Il respire avec de l\'eau plein les poumons', 'torse', [['横', 'Couché sur le côté'], ['吐', 'Vider la bouche, puis aider à respirer'], ['腹', 'Ne pas appuyer sur le ventre'], ['温', 'Réchauffer lentement']]),
+    c('epuise', '尽', 'Le chakra à sec', 'B', 'Il s\'effondre sans aucune blessure', 'torse', [['禁', 'Pas de chakra médical classique'], ['温', 'Couverture, perfusion, repos'], ['点', 'Rouvrir les tenketsu un par un'], ['脚', 'Allongé, jambes levées']]),
+    c('infection', '膿', 'La plaie infectée', 'B', 'Elle a été mal soignée il y a trois jours', 'jambe', [['線', 'Tracer le bord pour suivre la rougeur'], ['開', 'Ouvrir et vider le pus'], ['切', 'Couper seulement le tissu mort'], ['芯', 'Laisser ouvert avec une mèche']]),
+
+    c('chute', '落', 'La chute de la falaise', 'A', 'Jambe cassée et bras gauche ouvert', 'torse bras jambe', [['全', 'Examiner tout le corps'], ['血', 'Les hémorragies avant les fractures'], ['急', 'Opérer d\'abord ce qui tue le plus vite'], ['袋', 'Gants neufs entre deux plaies']]),
+    c('venin', '毒', 'L\'arme empoisonnée', 'A', 'Un membre touché, du poison dans le corps', 'torse bras jambe', [['縛', 'Ligature entre la plaie et le coeur'], ['源', 'Retirer l\'arme avant d\'extraire le poison'], ['吸', 'Ne jamais aspirer à la bouche'], ['横', 'Sur le côté : il peut vomir']]),
+    c('katon', '炎', 'Le souffle de feu', 'A', 'Torse, gorge et bras brûlés', 'torse bras jambe', [['息', 'Gorge brûlée : la respiration d\'abord'], ['水', 'Eau tiède, jamais de glace'], ['剥', 'Ne pas arracher le tissu collé'], ['緩', 'Gaze humide, sans serrer']]),
+    c('raiton', '雷', 'Le foudroyé', 'A', 'Coeur déréglé et bras brûlé', 'torse bras jambe', [['絶', 'Éloigner la décharge avant de toucher'], ['心', 'Le coeur passe avant la brûlure'], ['水', 'Pas d\'eau : elle conduit la foudre'], ['拍', 'Relancer en rythme']]),
+    c('parchemin', '爆', 'Le parchemin explosif', 'A', 'Des éclats dans deux zones du corps', 'torse bras jambe', [['全', 'Examiner tout le corps'], ['抜', 'Ne rien retirer avant le Kaiseki'], ['軸', 'Sortir chaque éclat dans son axe'], ['袋', 'Gant percé : on en change']]),
+    c('guerre', '戦', 'Retour du front', 'S', 'Blessures au hasard, jamais deux fois les mêmes', 'torse bras jambe', [['観', 'Tout examiner avant d\'agir'], ['順', 'Sang, souffle, fracture, bandage'], ['急', 'Opérer d\'abord ce qui tue le plus vite'], ['助', 'Renfort au bon moment, un ordre clair']]),
     e('compression', 'urgence', '止', 'Arrêter l\'hémorragie', 'C', 'maintenir', 'Appuie sur ce qui saigne', 'peau main objets gaze', [['血', 'Hémorragie en premier'], ['息', 'Puis la respiration'], ['骨', 'Puis les fractures'], ['包', 'Bandage en dernier']]),
     e('voies', 'urgence', '息', 'Dégager la gorge', 'B', 'glisser', 'Retire ce qui bloque l\'air', 'instruments outils', [['見', 'Regarder avant d\'entrer'], ['静', 'Ne pas toucher les parois'], ['待', 'Attendre la fin d\'un spasme'], ['息', 'Vérifier le souffle']]),
     e('massage', 'urgence', '心', 'Massage cardiaque', 'B', 'taper', 'Fais repartir le coeur', 'torse mains', [['胸', 'Bas du sternum'], ['拍', '100 à 120 par minute'], ['深', '5 à 6 cm, puis relâcher'], ['息', '2 insufflations entre deux séries']]),

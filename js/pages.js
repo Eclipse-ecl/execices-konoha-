@@ -17,7 +17,7 @@
   };
   const rien = (texte, refaire) => { const p = h('div', 'rien', h('p', '', texte)); if (refaire) { const b = h('button', 'bouton', 'Réessayer'); b.type = 'button'; b.onclick = refaire; p.append(b); } return p; };
   const panne = (e) => (e && e.reseau ? 'Pas de connexion avec la base des scores.' : (e && e.message) || 'La base n\'a pas répondu.');
-  /* les 24 exercices d'un joueur, service par service */
+  /* les exercices d'un joueur, service par service */
   const carnet = (fiche) => { const par = {}; for (const f of fiche) par[f.exercice] = f; return h('div', 'carnet', KZ.Groupes.map((g) => h('section', '', h('h2', '', g.nom), KZ.Catalogue.filter((c) => c.groupe === g.id).map((c) => { const f = par[c.id]; return h('div', 'ligne' + (f ? '' : ' vierge'), h('span', 'titre', c.nom, h('small', '', f ? f.gagnes + ' réussis sur ' + f.essais : 'pas encore essayé')), rang(f && f.normal != null ? KZ.Scores.rang(f.normal) : null), rang(f && f.expert != null ? KZ.Scores.rang(f.expert) : null)); })))); };
   const gagnees = (v) => (Number(v.essais) ? pc(v.gagnes, v.essais) + ' % (' + v.gagnes + ' sur ' + v.essais + ')' : 'aucune partie');
   KZ.P = { h, $, pc, gagnees, nom, N, jour, secondes, jauge, niveau, rang, place, table, rien, panne, carnet };

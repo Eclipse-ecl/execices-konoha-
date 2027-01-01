@@ -33,12 +33,12 @@
       const s = this.scene, W = (s && s.l0) || 1500, H = (s && s.haut0) || 1000, p = this.h > this.w * 1.1, f = (s && ((p && s.focusP) || s.focus)) || { x: W / 2, y: H / 2 }; const r = !!(s && s.tourne && p !== H > W), w = r ? H : W, h = r ? W : H;
       const hud = this.h > 500 ? (p ? 46 : 26) : 18; let k = Math.max(this.w / w, this.h / h);
       /* zone = rectangle utile (monde) : on réduit ou on agrandit pour qu'il tienne, sans jamais montrer de bord vide */
-      const outils = p && s && s.outils ? 86 : 0, haut = p ? 80 : hud, bas = p ? 60 + outils + ((s && s.socle) || 0) : hud, vu = this.h - outils; if (p) k = Math.max(this.w / w, vu / h);
-      if (s && s.zone) { const zw = r ? s.zone[1] : s.zone[0], zh = r ? s.zone[0] : s.zone[1]; k = Math.max(k, Math.min(this.w / zw, (this.h - (p ? haut + bas : hud * 2)) / zh)); } let X = r ? H - f.y : f.x, Y = r ? f.x : f.y;
-      const mx = this.w / 2 / k, my = this.h / 2 / k; X = D.borne(X, mx, Math.max(mx, w - mx)); Y = p ? D.borne(Y - (haut - bas) / 2 / k, my, Math.max(my, h - (vu - this.h / 2) / k)) : D.borne(Y - hud / k, my, Math.max(my, h - my));
+      const bac = (s && s.bac) || 0, tete = (s && s.tete) || 0, outils = (p && s && s.outils ? 86 : 0) + bac, haut = (p ? 80 : hud) + tete, bas = (p ? 60 + ((s && s.socle) || 0) : hud) + outils, vu = this.h - outils, serre = p || bac || tete, sur = s && s.bandeau ? haut : 0; if (serre) k = Math.max(this.w / w, (vu - sur) / h);
+      if (s && s.zone) { const zw = r ? s.zone[1] : s.zone[0], zh = r ? s.zone[0] : s.zone[1]; k = Math.max(k, Math.min(this.w / zw, (this.h - (serre ? haut + bas : hud * 2)) / zh)); } let X = r ? H - f.y : f.x, Y = r ? f.x : f.y;
+      const mx = this.w / 2 / k, my = this.h / 2 / k; X = D.borne(X, mx, Math.max(mx, w - mx)); Y = serre ? D.borne(Y - (haut - bas) / 2 / k, (this.h / 2 - sur) / k, Math.max(my, h - (vu - this.h / 2) / k)) : D.borne(Y - hud / k, my, Math.max(my, h - my));
       this.vue = { k, r, X, Y, H, W }; this.portrait = p; this.fondVue = null;
       /* scène libre : le décor couvre l'écran, le premier plan est mis à l'échelle à part pour tenir en entier */
-      if (s && s.libre) { this.fondVue = this.vue; const c = s.libre(p), bas = p ? 60 : 26, haut = p ? 80 : 26; k = Math.min(this.w / c[2], (this.h - haut - bas) / c[3]); this.vue = { k, r: false, X: c[0], Y: c[1] + (bas - haut) / 2 / k, H, W }; } if (s && s.sang) s.sang.pente = r ? [1, 0.12] : [0.12, 1];
+      if (s && s.libre) { this.fondVue = this.vue; const c = s.libre(p), bas = (p ? 60 : 26) + bac, haut = (p ? 80 : 26) + tete; k = Math.min(this.w / c[2], (this.h - haut - bas) / c[3]); this.vue = { k, r: false, X: c[0], Y: c[1] + (bas - haut) / 2 / k, H, W }; } if (s && s.sang) s.sang.pente = r ? [1, 0.12] : [0.12, 1];
       /* un doigt sur un petit écran est moins précis qu'une souris : les gestes fins tolèrent plus d'écart */
       this.tol = p ? D.borne(0.78 / this.vue.k, 1, 1.8) : 1;
     }
@@ -54,7 +54,7 @@
 
     /* ---------- partie ---------- */
     demarrer(cfg) {
-      Object.assign(this, { vie: cfg.vie, vieMax: 100, limite: cfg.limite, reste: cfg.limite, expert: cfg.expert, notes: [], erreurs: {}, combo: 0, comboMax: 0, duree: 0, bpm: 96, phase: 0, cfg, etat: 'jeu', parts: [], mots: [], cercles: [], noir: 0, rouge: 0, pale: 0, drain: cfg.drain || 0, aide: !cfg.expert, vit: cfg.expert ? 1.3 : 1, bpmVoulu: cfg.bpm || 88, manuel: false });
+      Object.assign(this, { vie: cfg.vie, vieMax: 100, limite: cfg.limite, reste: cfg.limite, expert: cfg.expert, notes: [], erreurs: {}, graves: {}, combo: 0, comboMax: 0, duree: 0, bpm: 96, phase: 0, cfg, etat: 'jeu', parts: [], mots: [], cercles: [], noir: 0, rouge: 0, pale: 0, drain: cfg.drain || 0, aide: !cfg.expert, vit: cfg.expert ? 1.3 : 1, bpmVoulu: cfg.bpm || 88, manuel: false });
       this.hud.montrer(true); Son.reveiller(); Son.ambiance(true); this.changer(cfg.debut(this), true);
     }
     changer(sc, direct) {

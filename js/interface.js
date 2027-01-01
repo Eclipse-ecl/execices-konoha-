@@ -65,7 +65,8 @@
     montrer(v) { document.querySelector('.page').classList.toggle('enjeu', v); clearTimeout(mal); mal = 0; if (!v) consigne = ''; direEl.classList.remove('mal'); hudEl.hidden = !v; scene.classList.toggle('libre', !v); if (!v) { comboEl.classList.remove('on'); direEl.classList.remove('on'); } else { ex.clearRect(0, 0, 440, 68); ecgX = 0; q('.gestes').innerHTML = ((KZ.exo && KZ.exo.etapes) || []).map((k) => `<span>${k}</span>`).join(''); } },
     combo(n) { clearTimeout(finCombo); comboEl.textContent = n + ' de suite'; comboEl.classList.toggle('on', n >= 3); if (n >= 3) finCombo = setTimeout(() => comboEl.classList.remove('on'), 1500); },
     battement() { battu = 0; coeur.animate([{ transform: 'scale(1.32)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' }); },
-    etape(i) { const e = q('.gestes').children[i]; if (e) e.classList.add('fait'); },
+    etape(i) { const e = q('.gestes').children[i]; if (e) { e.classList.remove('ici'); e.classList.add('fait'); } },
+    ici(i) { [...q('.gestes').children].forEach((e, j) => e.classList.toggle('ici', j === i)); },
     dire(t) { consigne = t || ''; if (!mal) dire(); },
     raison(c) { const e = KZ.exo && KZ.exo.erreurs && KZ.exo.erreurs[c]; if (!e) return; clearTimeout(mal); direEl.innerHTML = fr(`<b>${e[0]}</b><span>${e[1]}</span>`); direEl.classList.add('mal', 'on'); mal = setTimeout(() => { mal = 0; dire(); }, 3200); },
     maj(j, dt) {
@@ -83,6 +84,7 @@
   const panneau = (el) => { scene.querySelectorAll('.voile').forEach((v) => v.remove()); if (el) { const v = $('<div class="voile"></div>'); v.append(el); scene.append(v); const b = v.querySelector('.bouton'); if (b) b.focus({ preventScroll: true }); } };
   const branche = () => { const im = KZ.Images.branche; if (!im) return ''; const c = document.createElement('canvas'); c.className = 'branche'; c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; };
 
+  const duree = (s) => s < 120 ? s + ' s' : Math.floor(s / 60) + ' min' + (s % 60 ? ' ' + String(s % 60).padStart(2, '0') : '');
   const temps = (expert) => Math.round((def.limite || 60) * (expert ? 0.8 : 1.2));
   /* le bouton « ? » arrête le temps ; il n'existe pas en mode expert */
   const aider = () => {
@@ -98,7 +100,7 @@
 
   const depart = async () => {
     if (!KZ.Scores.joueur()) { const f = KZ.identite({ fini: depart }); panneau(f); f.prenom.focus({ preventScroll: true }); return; }
-    const p = $(`<section class="panneau guide"><div class="tete"><span class="tampon">${fiche.k}</span><div><h1>${fiche.nom}</h1><p>${fiche.but}</p></div></div><div class="apercu">${geste(fiche.geste)}<div class="fiche"><span>Difficulté <b>${fiche.rang}</b></span><span>Temps <b>${temps(false)} s</b></span><span class="rec">Record <b>aucun</b></span></div></div><div class="boutons"><button class="bouton" type="button">Commencer</button><button class="bouton second ex" type="button" disabled>${I.cadenas}Expert (rang A)</button></div></section>`);
+    const p = $(`<section class="panneau guide"><div class="tete"><span class="tampon">${fiche.k}</span><div><h1>${fiche.nom}</h1><p>${fiche.but}</p></div></div><div class="apercu">${geste(fiche.geste)}<div class="fiche"><span>Difficulté <b>${fiche.rang}</b></span><span>Temps <b>${duree(temps(false))}</b></span><span class="rec">Record <b>aucun</b></span></div></div><div class="boutons"><button class="bouton" type="button">Commencer</button><button class="bouton second ex" type="button" disabled>${I.cadenas}Expert (rang A)</button></div></section>`);
     p.querySelector('.apercu').after(KZ.explique(id)); p.prepend(branche()); panneau(p); const r = await KZ.Scores.record(id, 'normal'), x = await KZ.Scores.expertDebloque(id); if (r) p.querySelector('.rec b').textContent = r.rang + ' · ' + r.score;
     const e = p.querySelector('.ex'); if (x) { e.disabled = false; e.textContent = 'Mode expert'; e.onclick = () => partie(true); } p.querySelector('.bouton').onclick = () => partie(false);
   };
@@ -107,14 +109,14 @@
     document.querySelector('.menu').classList.remove('expert');
     const n = jeu.notes, tot = n.reduce((a, b) => a + b.p, 0) || 1, pr = n.reduce((a, b) => a + b.p * (b.type === 'parfait' ? 1 : b.type === 'bien' ? 0.62 : 0), 0) / tot;
     const score = f.reussi ? Math.round(1000 * D.borne(0.58 * pr + 0.12 * D.borne(jeu.reste / jeu.limite * 2.2, 0, 1) + 0.2 * D.borne(jeu.vie / 80, 0, 1) + 0.1 * D.borne(jeu.comboMax / Math.max(6, n.length * 0.6), 0, 1), 0, 1)) : 0;
-    const err = Object.entries(jeu.erreurs).sort((a, b) => b[1] - a[1]), res = await KZ.Scores.enregistrer({ mission: id, mode, reussi: f.reussi, score, temps_ms: Math.round(jeu.duree * 1000), combo_max: jeu.comboMax, erreurs: err.map((x) => x[0]) });
+    const err = Object.entries(jeu.erreurs).sort((a, b) => (jeu.graves[b[0]] || 0) - (jeu.graves[a[0]] || 0) || b[1] - a[1]), res = await KZ.Scores.enregistrer({ mission: id, mode, reussi: f.reussi, score, temps_ms: Math.round(jeu.duree * 1000), combo_max: jeu.comboMax, erreurs: err.slice(0, 12).map((x) => x[0]) });
     const E = def.erreurs || {}, cause = { vie: ['命', 'La vie du patient est tombée à zéro.'], temps: ['刻', 'Le temps est écoulé.'] }[f.cause] || (E[f.cause] || null), li = [];
     if (!f.reussi && cause) li.push(`<li><b>${cause[0]}</b><span><strong>${cause[1]}</strong></span></li>`);
-    for (const [c, nb] of err.slice(0, 3)) if (E[c]) li.push(`<li><b>${E[c][0]}</b><span>${E[c][1]}${nb > 1 ? ` <em>${nb} fois</em>` : ''}</span></li>`);
+    for (const [c, nb] of err.slice(0, /cas|multi/.test(fiche.groupe) ? 5 : 3)) if (E[c]) li.push(`<li><b>${E[c][0]}</b><span>${E[c][1]}${nb > 1 ? ` <em>${nb} fois</em>` : ''}</span></li>`);
     if (f.reussi && !err.length) li.push('<li class="bon"><b>完</b><span>Aucune erreur.</span></li>');
     const s = Math.round(jeu.duree), suiv = KZ.Catalogue[(rang + 1) % KZ.Catalogue.length], xp = await KZ.Scores.expertDebloque(id), pc = Math.round(pr * 100);
     const p = $(`<section class="panneau fin ${f.reussi ? '' : 'perdu'}"><div class="tete"><span class="tampon rang">${f.reussi ? res.rang : '失'}</span><div><h1>${f.reussi ? (res.nouveau ? 'Nouveau record' : 'Soin réussi') : 'Soin manqué'}</h1><p>${fiche.nom}${mode === 'expert' ? ', expert' : ''}</p></div></div>
-      <div class="chiffres"><div><b>${score}</b><span>points</span></div><div><b>${s} s</b><span>temps</span></div><div><b>${pc} %</b><span>précision</span></div><div><b>${res.record ? res.record.score : 'aucun'}</b><span>record</span></div></div>
+      <div class="chiffres"><div><b>${score}</b><span>points</span></div><div><b>${duree(s)}</b><span>temps</span></div><div><b>${pc} %</b><span>précision</span></div><div><b>${res.record ? res.record.score : 'aucun'}</b><span>record</span></div></div>
       ${li.length ? `<ul class="fautes">${li.join('')}</ul>` : ''}<div class="regle">${fiche.regle.map((r) => `<div><b>${r[0]}</b>${r[1]}</div>`).join('')}</div>
       <div class="boutons"><button class="bouton" type="button">${I.refaire}Recommencer</button>${xp && f.reussi && mode === 'normal' ? '<button class="bouton second xp" type="button">Mode expert</button>' : ''}<a class="bouton second" href="exercice.html?e=${suiv.id}">${I.suite}${suiv.nom}</a></div></section>`);
     p.prepend(branche()); panneau(p); p.querySelector('.bouton').onclick = () => partie(mode === 'expert'); const b = p.querySelector('.xp'); if (b) b.onclick = () => partie(true); if (f.reussi) setTimeout(Son.tampon, 300);
@@ -122,7 +124,7 @@
 
   (async () => {
     try {
-      const im = fiche.images.concat('branche'); await Promise.all(im.map((n) => script('images/' + n + '.js'))); await script('exercices/' + id + '.js'); await KZ.chargerImages();
+      const im = fiche.images.concat('branche'); await Promise.all(im.map((n) => script('images/' + n + '.js'))); if (fiche.groupe === 'cas' || fiche.groupe === 'multi') { scene.classList.add('cas'); for (const s of ['schemas', 'gestes', 'blessures', 'situation']) await script('js/' + s + '.js'); } await script('exercices/' + id + '.js'); await KZ.chargerImages();
       jeu = KZ.jeu = new KZ.Moteur(scene, hud); jeu.aide = true; jeu.vit = 1; jeu.scene = def.debut(jeu); jeu.voile = 0; jeu.cadrer();
       /* téléphone tenu à l'horizontale : pas assez de place pour soigner, le temps s'arrête */
       const mq = matchMedia('(orientation: landscape) and (max-height: 480px) and (min-width: 560px) and (pointer: coarse)'), tour = $('<div class="tourne" role="status"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="8" width="24" height="48" rx="5"/><path d="M29 50h6"/></svg><p>Tourne ton téléphone à la verticale</p></div>'); scene.append(tour); const voir = () => { jeu.couche = mq.matches; tour.classList.toggle('on', mq.matches); if (jeu.etat === 'jeu' && !jeu.gele) Son.ambiance(!mq.matches); }; mq.addEventListener('change', voir); voir(); await depart();

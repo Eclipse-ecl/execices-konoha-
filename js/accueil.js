@@ -18,7 +18,7 @@
   let rec = {}, actif = R.lire('groupe'); if (!KZ.Groupes.some((g) => g.id === actif)) actif = KZ.Groupes[0].id;
   const liste = (g) => KZ.Catalogue.filter((f) => f.groupe === g), fait = (f) => rec[f.id + ':normal'] || rec[f.id + ':expert'];
   const montrer = (g) => {
-    actif = g; R.ecrire('groupe', g); [...plaques.children].forEach((b) => { const on = b.dataset.g === g; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }); const G = KZ.Groupes.find((v) => v.id === g); planche.innerHTML = `<h2>${G.nom}</h2>`;
+    actif = g; R.ecrire('groupe', g); [...plaques.children].forEach((b) => { const on = b.dataset.g === g; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }); const G = KZ.Groupes.find((v) => v.id === g); planche.innerHTML = `<h2>${G.nom}</h2>`; planche.classList.toggle('dense', liste(g).length > 6);
     liste(g).forEach((f, i) => { const n = rec[f.id + ':normal'], x = rec[f.id + ':expert'], a = $(`<a class="mission" href="exercice.html?e=${f.id}" style="--i:${i};--r:${[-1.4, 1, -0.6, 1.3, -1, 0.7][i % 6]}deg"><span class="vue"><img src="images/fiches/${f.id}.webp" alt="" width="480" height="320"></span><span class="bas"><b>${f.nom}</b><small>Difficulté <em class="${f.rang}">${f.rang}</em>${x ? ' · Expert ' + x.rang : n ? ' · ' + n.score + ' pts' : ''}</small></span>${n ? `<span class="sceau" aria-label="Ton rang : ${n.rang}">${n.rang}</span>` : ''}</a>`); planche.append(a); });
   };
   const compter = () => {
